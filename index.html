@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة إدارة رفيقي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f7f5;--surface:#ffffff;--surface2:#f7fbf9;--ink:#0f201b;--muted:#5c706a;--line:#d9e5e0;
+    --brand:#0f9d8a;--brand2:#0b6e61;--brand-soft:#e6f6f3;--brand-ring:rgba(15,157,138,.22);
+    --ok:#0f9d58;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--bad:#dc2626;--bad-bg:#fee2e2;
+    --cyan:#0284c7;--cyan-bg:#e0f2fe;--shadow:0 8px 28px rgba(11,110,97,.08);--r:18px;
+  }
+  html.dark{
+    --bg:#0a1311;--surface:#111f1b;--surface2:#162722;--ink:#e9f4f0;--muted:#93ada5;--line:#233d36;
+    --brand:#14b8a6;--brand2:#0d9488;--brand-soft:#12302b;--brand-ring:rgba(20,184,166,.26);
+    --ok:#34d399;--ok-bg:#063a2a;--warn:#fbbf24;--warn-bg:#3b2806;--bad:#f87171;--bad-bg:#3f1212;
+    --cyan:#38bdf8;--cyan-bg:#082f49;--shadow:0 12px 36px rgba(0,0,0,.38);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .hide{display:none!important}
+  a{color:var(--brand)}
+  input,select,textarea,button{font-family:inherit;font-size:13.5px;border-radius:12px;border:1px solid var(--line);padding:9px 12px;background:var(--surface);color:var(--ink);outline:none;transition:.15s ease}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ring)}
+  button{cursor:pointer;background:var(--brand);color:#fff;border:0;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:scale(.98)}
+  button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  button.soft{background:var(--brand-soft);color:var(--brand2);border:1px solid transparent}
+  html.dark button.soft{color:var(--brand)}
+  button.muted-btn{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+  button.bad{background:var(--bad);color:#fff}
+  button.sm{padding:6px 10px;font-size:12px;border-radius:10px}
+  .muted{color:var(--muted);font-size:12.5px}
+  .err{color:var(--bad);font-size:13px;font-weight:700}
+
+  /* Login screen */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top right,rgba(15,157,138,.18),transparent 45%),radial-gradient(circle at bottom left,rgba(11,110,97,.15),transparent 45%),var(--bg)}
+  .login-card{width:100%;max-width:410px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:30px 26px;box-shadow:var(--shadow)}
+  .brand-mark{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#14b8a6,#0b6e61);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 10px 24px rgba(15,157,138,.3)}
+  .login-card input{width:100%;margin-bottom:11px;height:46px}
+
+  /* App shell */
+  .shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+  .sidebar{background:var(--surface);border-left:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:6px 8px}
+  .side-brand .brand-mark{width:40px;height:40px;border-radius:13px;font-size:20px;flex-shrink:0}
+  .side-brand b{font-size:17px;display:block;line-height:1.1}
+  .side-brand span{font-size:11px;color:var(--muted)}
+  .nav{display:flex;flex-direction:column;gap:5px}
+  .nav button{justify-content:flex-start;background:transparent;color:var(--muted);border:1px solid transparent;padding:10px 12px;border-radius:13px;font-size:13.5px;font-weight:700;width:100%}
+  .nav button:hover{background:var(--surface2);color:var(--ink)}
+  .nav button.on{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 8px 18px rgba(15,157,138,.25)}
+  .nav .badge{margin-right:auto;background:rgba(255,255,255,.22);padding:1px 8px;border-radius:99px;font-size:11px}
+  .nav button:not(.on) .badge{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+
+  .main-area{min-width:0;display:flex;flex-direction:column}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+  .topbar h2{margin:0;font-size:18px;font-weight:800}
+  .content{padding:20px 22px 44px;max-width:1360px;width:100%;margin:0 auto}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px;font-size:15.5px;font-weight:800}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+  .stat .ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;background:var(--brand-soft);flex-shrink:0}
+  .stat b{display:block;font-size:25px;line-height:1.1;color:var(--ink)}
+  .stat span{font-size:12px;color:var(--muted);font-weight:600}
+
+  .two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--surface2);border:1px solid var(--line);color:var(--ink);margin:1px}
+  .pill.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+  .pill.no{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+  .pill.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+  .pill.info{background:var(--cyan-bg);color:var(--cyan);border-color:transparent}
+  .filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+  .filter-bar button{background:var(--surface2);color:var(--muted);border:1px solid var(--line);padding:6px 12px;font-size:12px;border-radius:99px}
+  .filter-bar button.on{background:var(--brand-soft);color:var(--brand2);border-color:var(--brand)}
+  html.dark .filter-bar button.on{color:var(--brand)}
+
+  .wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{color:var(--muted);font-weight:700;white-space:nowrap;font-size:12px;background:var(--surface2)}
+  tr:hover td{background:var(--surface2)}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+  .bar-track{flex:1;background:var(--surface2);height:12px;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--brand2),var(--brand));border-radius:99px}
+  .bar-fill.warn{background:linear-gradient(90deg,#d97706,#f59e0b)}
+  .bar-fill.bad{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+  .bar-fill.info{background:linear-gradient(90deg,#0369a1,#38bdf8)}
+  .three-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px}
+  .donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+  .donut-legend{display:flex;flex-direction:column;gap:6px;min-width:120px;font-size:12.5px}
+  .donut-legend .lg{display:flex;align-items:center;gap:7px}
+  .donut-legend .dot{width:10px;height:10px;border-radius:99px;flex-shrink:0}
+  .col-chart{display:flex;align-items:flex-end;gap:10px;height:165px;padding:12px 6px 4px;border-bottom:1px solid var(--line)}
+  .col-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .col-bar{width:100%;max-width:44px;min-height:4px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--brand),var(--brand2));transition:.3s ease}
+  .col-val{font-size:11.5px;font-weight:800;color:var(--ink)}
+  .col-lbl{font-size:11px;color:var(--muted);font-weight:700;text-align:center}
+  .price-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+  .price-box{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+  .price-box b{display:block;font-size:20px;color:var(--brand2)}
+  html.dark .price-box b{color:var(--brand)}
+  .ticker-preview{background:linear-gradient(270deg,#0f766e,#047857,#115e59);color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(15,118,110,.25);margin-top:10px}
+  .ticker-preview .tp-badge{background:rgba(251,191,36,.25);color:#fde68a;border:1px solid rgba(251,191,36,.35);padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+  .stack-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--surface2);border:1px solid var(--line);flex:1}
+  .stack-ok{background:#10b981;height:100%}
+  .stack-bad{background:#ef4444;height:100%}
+
+  /* Patient details modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{background:var(--surface);border:1px solid var(--line);border-radius:24px;width:100%;max-width:960px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface2)}
+  .modal-body{padding:18px 20px;overflow-y:auto}
+  .kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:14px}
+  .kv{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .kv small{display:block;color:var(--muted);font-size:11px}
+  .kv b{font-size:13.5px}
+
+  @media (max-width:900px){
+    .shell{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;border-left:0;border-bottom:1px solid var(--line)}
+    .nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+    .nav button{width:auto;white-space:nowrap}
+    .side-foot{display:none}
+    .content{padding:14px}
+    .topbar{padding:12px 14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<section id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="row" style="margin-bottom:18px">
+      <div class="brand-mark">💊</div>
+      <div>
+        <h1 style="margin:0;font-size:22px;font-weight:900">رفيقي — الإدارة</h1>
+        <p class="muted" style="margin:0">لوحة المتابعة والتحكم الكاملة</p>
+      </div>
+    </div>
+    <label class="muted">رقم الهاتف بمفتاح الدولة أو البريد الإلكتروني</label>
+    <input id="u" placeholder="201012345678 أو email@domain.com" dir="ltr">
+    <label class="muted">كلمة السر</label>
+    <input id="p" type="password" placeholder="••••••••" dir="ltr">
+    <button id="go" style="width:100%;height:46px;font-size:15px">دخول لوحة الإدارة</button>
+    <p id="lerr" class="err" style="margin-bottom:0"></p>
+    <p class="muted" style="margin-top:14px;margin-bottom:0">الدخول متاح فقط للحسابات المسجّلة في <code>admins/{UID}</code> داخل Firestore.</p>
+  </div>
+</section>
+
+<!-- الواجهة الرئيسية -->
+<div id="app" class="shell hide">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark">💊</div>
+      <div>
+        <b>رفيقي</b>
+        <span>لوحة الإدارة v4</span>
+      </div>
+    </div>
+    <nav class="nav" id="tabs">
+      <button data-t="overview" class="on">📊 نظرة عامة</button>
+      <button data-t="patients">🩺 المرضى <span class="badge" id="bdgPat">0</span></button>
+      <button data-t="meds">💊 إحصائيات الأدوية</button>
+      <button data-t="subs">👥 المرافقون والاشتراكات <span class="badge" id="bdgSub">0</span></button>
+      <button data-t="pricing">💰 الأسعار والكوبونات <span class="badge" id="bdgCpn">0</span></button>
+      <button data-t="wa">📱 أرقام الواتساب <span class="badge" id="bdgWa">0</span></button>
+      <button data-t="ann">📢 الإعلانات</button>
+      <button data-t="codes">🔑 كود تحقق يدوي</button>
+      <button data-t="errs">⚠️ أخطاء التطبيق <span class="badge" id="bdgErr">0</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="muted" id="who" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+      <div class="row">
+        <button id="themeBtn" class="muted-btn sm" style="flex:1">🌓 المظهر</button>
+        <button id="out" class="bad sm" style="flex:1">خروج</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">نظرة عامة</h2>
+        <div class="muted" id="lastRefresh">جاهز</div>
+      </div>
+      <div class="row">
+        <button id="refreshBtn" class="soft sm">🔄 تحديث البيانات</button>
+        <button id="themeBtnTop" class="muted-btn sm">🌓</button>
+        <button id="outTop" class="bad sm hide">خروج</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <p id="aerr" class="err" style="margin-top:0"></p>
+
+      <!-- نظرة عامة -->
+      <div id="t-overview">
+        <div class="stats-grid" id="stats"></div>
+
+        <div class="three-col">
+          <div class="card" style="margin-bottom:0">
+            <h3>👥 المرضى مقابل المرافقين</h3>
+            <div id="chRoles"></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <h3>💳 حالة اشتراكات المرافقين</h3>
+            <div id="chSubs"></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <h3>✅ الالتزام بالجرعات (الكل)</h3>
+            <div id="chAdh"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>📈 نمو التسجيلات (آخر 14 يوماً)</h3>
+            <div id="chGrowth"></div>
+          </div>
+          <div class="card">
+            <h3>🎂 توزيع أعمار المرضى</h3>
+            <div id="chAges"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>💊 أكثر الأدوية استخداماً</h3>
+            <div id="ovMeds"></div>
+          </div>
+          <div class="card">
+            <h3>❤️ الأمراض المزمنة الأكثر شيوعاً</h3>
+            <div id="ovChronic"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>🩺 القياسات الحيوية (طبيعي / غير طبيعي)</h3>
+            <div id="chVitals"></div>
+          </div>
+          <div class="card">
+            <h3>🌍 توزيع المرضى حسب الدولة</h3>
+            <div id="ovCountries"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- المرضى -->
+      <div id="t-patients" class="hide">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <h3 style="margin:0">كل بيانات المرضى</h3>
+            <button id="exportCsv" class="soft sm">⬇️ تصدير CSV (Excel)</button>
+          </div>
+          <input id="q1" placeholder="ابحث بالاسم، الرقم، الكود، الدولة، المحافظة، الدواء، أو المرض المزمن..." style="width:100%">
+          <div class="filter-bar" id="pFilters">
+            <button data-f="all" class="on">الكل</button>
+            <button data-f="chronic">لديهم أمراض مزمنة</button>
+            <button data-f="lowstock">مخزون منخفض</button>
+            <button data-f="nocg">بدون مرافقين</button>
+            <button data-f="sub">لديهم مرافق مشترك</button>
+          </div>
+          <div class="wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المريض / الكود</th>
+                  <th>الهاتف</th>
+                  <th>العمر</th>
+                  <th>الدولة / المحافظة</th>
+                  <th>الأمراض المزمنة</th>
+                  <th>المرافقون</th>
+                  <th>الأدوية</th>
+                  <th>آخر قياس</th>
+                  <th>تفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="ptb"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- إحصائيات الأدوية -->
+      <div id="t-meds" class="hide">
+        <div class="card">
+          <h3>الأدوية الأكثر استخداماً (عدد المرضى لكل دواء)</h3>
+          <input id="qMeds" placeholder="بحث باسم الدواء..." style="width:100%;margin-bottom:12px">
+          <div id="medchart"></div>
+        </div>
+      </div>
+
+      <!-- الاشتراكات والمرافقون -->
+      <div id="t-subs" class="hide">
+        <div class="card">
+          <p class="muted" style="margin-top:0">الاشتراك والخطة يخصّان حساب المرافق: يفعّل رسائل واتساب التلقائية عن كل مرضاه، وهو شرط انضمامه كمرافق ثالث فأكثر. يمكنك تطبيق كوبون خصم أثناء التفعيل ليُحسب السعر تلقائياً ويُزاد عدّاد استخدام الكوبون.</p>
+          <div class="two-col" style="margin-bottom:10px">
+            <input id="q2" placeholder="بحث بالاسم أو الرقم..." style="width:100%">
+            <div class="row">
+              <label class="muted" style="white-space:nowrap">كوبون عند التفعيل (اختياري):</label>
+              <input id="subCoupon" dir="ltr" placeholder="RAFEEQI20" style="flex:1;min-width:140px;text-transform:uppercase">
+            </div>
+          </div>
+          <div id="subCouponHint" class="muted" style="margin-bottom:10px"></div>
+          <div class="wrap">
+            <table>
+              <thead><tr><th>المرافق</th><th>الهاتف</th><th>الخطة</th><th>رقم الإرسال</th><th>الحالة</th><th>ينتهي / آخر دفع</th><th>إجراء</th></tr></thead>
+              <tbody id="stb"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- الأسعار والكوبونات -->
+      <div id="t-pricing" class="hide">
+        <div class="card">
+          <h3>💰 تسعير اشتراك المرافق</h3>
+          <p class="muted" style="margin-top:0">تظهر هذه الأسعار فوراً داخل قسم «حسابي» في تطبيق المرافق.</p>
+          <div class="form-grid" style="margin-bottom:10px">
+            <div>
+              <label class="muted">العملة</label>
+              <select id="prCurrency" style="width:100%">
+                <option value="EGP|ج.م">جنيه مصري (EGP / ج.م)</option>
+                <option value="SAR|ر.س">ريال سعودي (SAR / ر.س)</option>
+                <option value="AED|د.إ">درهم إماراتي (AED / د.إ)</option>
+                <option value="KWD|د.ك">دينار كويتي (KWD / د.ك)</option>
+                <option value="QAR|ر.ق">ريال قطري (QAR / ر.ق)</option>
+                <option value="JOD|د.أ">دينار أردني (JOD / د.أ)</option>
+                <option value="USD|$">دولار أمريكي (USD / $)</option>
+              </select>
+            </div>
+            <div><label class="muted">سعر الخطة الكاملة / شهر</label><input id="prFull" type="number" min="0" value="99" style="width:100%"></div>
+            <div><label class="muted">سعر الخطة الذكية / شهر</label><input id="prSmart" type="number" min="0" value="59" style="width:100%"></div>
+            <div><label class="muted">خصم باقة 3 شهور (%)</label><input id="prQDisc" type="number" min="0" max="90" value="10" style="width:100%"></div>
+            <div><label class="muted">خصم الباقة السنوية (%)</label><input id="prYDisc" type="number" min="0" max="90" value="25" style="width:100%"></div>
+            <div><label class="muted">رقم واتساب الدعم لتفعيل الاشتراك</label><input id="prWa" dir="ltr" placeholder="201012345678" style="width:100%"></div>
+          </div>
+          <div style="margin-bottom:10px">
+            <label class="muted">رسالة عرض ترويجية داخل كارت الاشتراك (اختياري)</label>
+            <input id="prPromo" placeholder="مثال: خصم خاص بمناسبة الإطلاق — استخدم كوبون WELCOME20" style="width:100%">
+          </div>
+          <div class="price-preview" id="prPreview"></div>
+          <div class="row" style="margin-top:12px">
+            <button id="prSave">💾 حفظ الأسعار في التطبيق</button>
+            <span id="prMsg" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 id="cpnFormTitle">🎟️ إضافة كوبون خصم جديد للمرافق</h3>
+          <div class="form-grid" style="margin-bottom:10px">
+            <div><label class="muted">كود الكوبون *</label><input id="cpCode" dir="ltr" placeholder="RAFEEQI20" style="width:100%;text-transform:uppercase"></div>
+            <div><label class="muted">نوع الخصم</label><select id="cpType" style="width:100%"><option value="percent">نسبة مئوية (%)</option><option value="fixed">مبلغ ثابت</option></select></div>
+            <div><label class="muted">قيمة الخصم *</label><input id="cpVal" type="number" min="1" value="20" style="width:100%"></div>
+            <div><label class="muted">ينطبق على</label><select id="cpPlan" style="width:100%"><option value="all">كل الخطط</option><option value="full">الخطة الكاملة فقط</option><option value="smart">الخطة الذكية فقط</option></select></div>
+            <div><label class="muted">أقل مدة (شهور)</label><select id="cpMinM" style="width:100%"><option value="1">شهر واحد</option><option value="3">3 شهور</option><option value="12">سنة</option></select></div>
+            <div><label class="muted">حد الاستخدام (0 = مفتوح)</label><input id="cpMax" type="number" min="0" value="0" style="width:100%"></div>
+            <div><label class="muted">تاريخ الانتهاء (اختياري)</label><input id="cpExp" type="date" style="width:100%"></div>
+            <div><label class="muted">ملاحظة داخلية</label><input id="cpNote" placeholder="مثال: عرض رمضان" style="width:100%"></div>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cpActive" checked> مفعّل</label>
+          </div>
+          <div class="row">
+            <button id="cpSave">إضافة الكوبون</button>
+            <button id="cpCancel" class="ghost hide">إلغاء التعديل</button>
+            <span id="cpMsg" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>الكوبونات المسجّلة</h3>
+          <div class="wrap">
+            <table>
+              <thead><tr><th>الكود</th><th>الخصم</th><th>الخطة / الشرط</th><th>الاستخدام</th><th>الصلاحية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody id="cpTb"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- أرقام الواتساب -->
+      <div id="t-wa" class="hide">
+        <div class="card" style="border-color:var(--brand);background:var(--brand-soft)">
+          <h3 style="margin-bottom:6px">📱 إدارة أرقام إرسال واتساب (رقم واحد أو أكثر)</h3>
+          <p class="muted" style="margin:0;color:var(--ink)">
+            • كل رقم لازم يكون موثّقاً في <b>Meta WhatsApp Cloud API</b> (مع <code>Phone Number ID</code>) أو قناة معتمدة في <b>Wati</b>.<br>
+            • لا تكتب مفاتيح API هنا أبداً — لو الأرقام على نفس الحساب اترك «اسم Secret» فاضياً، ولو رقم له توكن مختلف أضفه كـ Secret في Cloudflare باسم مثل <code>WHATSAPP_TOKEN_2</code> أو <code>WATI_TOKEN_2</code> واكتب اسمه فقط هنا.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="two-col" style="margin-bottom:10px">
+            <div>
+              <label class="muted">طريقة التوزيع بين الأرقام</label>
+              <select id="waMode" style="width:100%;margin-top:4px">
+                <option value="failover">احتياطي بالترتيب (الأول ثم الثاني عند الفشل/الحد)</option>
+                <option value="round_robin">توزيع بالتناوب (تقليل الضغط + تحويل تلقائي عند الفشل)</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">رابط الـ Worker (للاختبار والعدّاد)</label>
+              <input id="waWorker" dir="ltr" style="width:100%;margin-top:4px" value="https://rafeeqi-otp.waliedm154.workers.dev">
+            </div>
+          </div>
+          <div class="row">
+            <button id="waSave">💾 حفظ إعدادات الأرقام</button>
+            <button id="waStatsBtn" class="ghost">🔄 تحديث عدّاد اليوم</button>
+            <span id="waMsg" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 id="waFormTitle">➕ إضافة رقم إرسال جديد</h3>
+          <div class="form-grid" style="margin-bottom:10px">
+            <div><label class="muted">اسم توضيحي *</label><input id="wfLabel" placeholder="مثال: الرقم الرئيسي" style="width:100%"></div>
+            <div><label class="muted">رقم الواتساب المعروض *</label><input id="wfPhone" dir="ltr" placeholder="+201012345678" style="width:100%"></div>
+            <div><label class="muted">المزوّد</label><select id="wfProvider" style="width:100%"><option value="meta">Meta WhatsApp Cloud API</option><option value="wati">Wati V3</option></select></div>
+            <div id="wfMetaBox"><label class="muted">Phone Number ID *</label><input id="wfPhoneId" dir="ltr" placeholder="123456789012345" style="width:100%"></div>
+            <div id="wfWatiChBox" class="hide"><label class="muted">قناة Wati (اختياري)</label><input id="wfChannel" dir="ltr" placeholder="201012345678" style="width:100%"></div>
+            <div id="wfWatiBaseBox" class="hide"><label class="muted">رابط Wati (https)</label><input id="wfWatiBase" dir="ltr" placeholder="https://live-mt-server.wati.io" style="width:100%"></div>
+            <div><label class="muted">اسم Secret في Cloudflare</label><input id="wfSecretName" dir="ltr" placeholder="WHATSAPP_TOKEN_2" style="width:100%"></div>
+            <div><label class="muted">الأولوية (1 = الأعلى)</label><input id="wfPriority" type="number" min="1" max="999" value="1" style="width:100%"></div>
+            <div><label class="muted">حد يومي (0 = بدون حد)</label><input id="wfLimit" type="number" min="0" value="0" style="width:100%"></div>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="wfEnabled" checked> مفعّل</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="wfAlerts" checked> رسائل المرافقين</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="wfOtp" checked> أكواد OTP</label>
+          </div>
+          <div class="row">
+            <button id="wfSubmit">إضافة الرقم</button>
+            <button id="wfCancel" class="ghost hide">إلغاء التعديل</button>
+            <span id="wfErr" class="err"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>الأرقام المسجّلة</h3>
+          <div class="wrap">
+            <table>
+              <thead><tr><th>الأولوية</th><th>الاسم / الرقم</th><th>المزوّد / المعرّف</th><th>التوكن</th><th>الاستخدام</th><th>إرسال اليوم / الحد</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody id="watb"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🧪 اختبار إرسال رسالة</h3>
+          <div class="row">
+            <select id="wtSender" style="min-width:190px"></select>
+            <select id="wtKind"><option value="alert">قالب تنبيه مرافق</option><option value="otp">قالب OTP</option></select>
+            <input id="wtTo" dir="ltr" placeholder="الرقم المستلم مثل +201012345678" style="flex:1;min-width:210px">
+            <button id="wtGo">إرسال اختبار</button>
+          </div>
+          <p id="wtOut" class="muted" style="margin-bottom:0"></p>
+        </div>
+      </div>
+
+      <!-- الإعلانات -->
+      <div id="t-ann" class="hide">
+        <div class="card">
+          <h3>📢 إعلان جديد (يظهر كشريط علوي أعلى التطبيق)</h3>
+          <input id="at" placeholder="عنوان الإعلان القصير" style="width:100%;margin-bottom:8px">
+          <textarea id="ab" placeholder="نص الإعلان (يظهر مختصراً في الشريط ويتمدد عند الضغط عليه)" rows="3" style="width:100%;margin-bottom:8px"></textarea>
+          <div class="form-grid" style="margin-bottom:8px">
+            <div>
+              <label class="muted">الجمهور المستهدف</label>
+              <select id="aa" style="width:100%"><option value="all">للجميع (مرضى + مرافقين)</option><option value="patient">للمرضى فقط</option><option value="caregiver">للمرافقين فقط</option></select>
+            </div>
+            <div>
+              <label class="muted">مدة ظهور الإعلان</label>
+              <select id="adDur" style="width:100%">
+                <option value="1">ساعة واحدة</option>
+                <option value="6">6 ساعات</option>
+                <option value="12">12 ساعة</option>
+                <option value="24" selected>يوم واحد (24 ساعة)</option>
+                <option value="72">3 أيام</option>
+                <option value="168">أسبوع (7 أيام)</option>
+                <option value="720">شهر (30 يوماً)</option>
+                <option value="0">دائم (حتى أوقفه يدوياً)</option>
+                <option value="custom">تاريخ ووقت محدد</option>
+              </select>
+            </div>
+            <div id="adCustomBox" class="hide">
+              <label class="muted">ينتهي في</label>
+              <input id="adCustom" type="datetime-local" style="width:100%">
+            </div>
+          </div>
+          <div class="ticker-preview" id="adPreview">
+            <span>📢</span>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <b id="apTitle" style="font-size:12.5px">معاينة عنوان الإعلان</b>
+                <span class="tp-badge" id="apBadge">⏱ باقي 24 ساعة</span>
+              </div>
+              <div id="apBody" style="font-size:11.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">هنا يظهر نص الإعلان كشريط علوي داخل تطبيق رفيقي</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button id="asend">📢 نشر الشريط الإعلاني</button>
+            <span id="annMsg" class="muted"></span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>الإعلانات السابقة</h3>
+          <div class="wrap"><table><thead><tr><th>الإعلان</th><th>الجمهور</th><th>النشر</th><th>المدة / المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="atb"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- كود يدوي -->
+      <div id="t-codes" class="hide">
+        <div class="card">
+          <h3>كود تحقق يدوي (قناة احتياطية لو تعطل الواتساب)</h3>
+          <p class="muted" style="margin-top:0">يصدر كوداً صالحاً 30 دقيقة لرقم معيّن؛ أرسله للمستخدم بأي وسيلة فيكمل التسجيل أو استعادة كلمة السر داخل التطبيق.</p>
+          <div class="row" style="margin-bottom:8px">
+            <input id="cw" placeholder="رابط الـ Worker" dir="ltr" style="flex:1;min-width:230px" value="https://rafeeqi-otp.waliedm154.workers.dev">
+            <input id="cs" type="password" placeholder="ADMIN_SECRET (لا يُحفظ)" dir="ltr" style="flex:1;min-width:200px">
+          </div>
+          <div class="row">
+            <input id="cp" placeholder="الرقم بمفتاح الدولة مثل +201012345678" dir="ltr" style="flex:1;min-width:230px">
+            <select id="cu"><option value="register">تسجيل حساب جديد</option><option value="reset">استعادة كلمة سر</option></select>
+            <button id="cgo">إصدار الكود</button>
+          </div>
+          <p id="cout" style="font-size:20px;font-weight:800;direction:ltr;margin-bottom:0"></p>
+        </div>
+      </div>
+
+      <!-- أخطاء التطبيق -->
+      <div id="t-errs" class="hide">
+        <div class="card">
+          <h3>آخر أخطاء التطبيق</h3>
+          <div class="wrap"><table><thead><tr><th>الوقت</th><th>الرسالة</th><th>المكان</th><th>الإصدار / الجهاز</th></tr></thead><tbody id="etb"></tbody></table></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- نافذة تفاصيل المريض الكاملة -->
+<div id="pModal" class="modal-bg hide">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="pmTitle" style="margin:0">تفاصيل المريض</h3>
+        <div id="pmSub" class="muted" dir="ltr"></div>
+      </div>
+      <button id="pmClose" class="muted-btn sm">✕ إغلاق</button>
+    </div>
+    <div class="modal-body" id="pmBody"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, limit, getDocs, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, increment, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: 'AIzaSyCqzP7UgtCL2rP-FxLTiK28Qc71DUdi1No',
+  authDomain: 'rafeeqi-c8c57.firebaseapp.com',
+  projectId: 'rafeeqi-c8c57',
+  storageBucket: 'rafeeqi-c8c57.firebasestorage.app',
+  messagingSenderId: '695756136896',
+  appId: '1:695756136896:web:84cc96500f3a6280af2825',
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('ar-EG') : '—');
+const fmtDateTime = (d) => {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return isNaN(dt.getTime()) ? String(d) : dt.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+};
+
+const PAGE_TITLES = {
+  overview: 'نظرة عامة',
+  patients: 'كل بيانات المرضى',
+  meds: 'إحصائيات الأدوية',
+  subs: 'المرافقون والاشتراكات',
+  pricing: 'الأسعار وكوبونات الخصم',
+  wa: 'أرقام إرسال الواتساب',
+  ann: 'الشريط الإعلاني داخل التطبيق',
+  codes: 'إصدار كود تحقق يدوي',
+  errs: 'سجل أخطاء التطبيق',
+};
+
+let USERS = [], PATIENTS = [], SUBS = {}, ANNS = [], ERRS = [], COUPONS = [];
+let PRICING = { currency: 'EGP', currencyLabel: 'ج.م', fullMonthlyPrice: 99, smartMonthlyPrice: 59, quarterlyDiscountPct: 10, yearlyDiscountPct: 25, promoBannerText: '', supportWhatsApp: '' };
+let CPN_EDIT_CODE = null;
+let WA_CFG = { routingMode: 'failover', senders: [], assignments: {} };
+let WA_COUNTS = {};
+let WA_EDIT_ID = null;
+let PATIENT_FILTER = 'all';
+const ALLOWED_TOKEN_NAME_RE = /^(?:WHATSAPP_TOKEN|WATI_TOKEN)(?:_[A-Z0-9]+)*$/;
+
+// Theme
+const applyTheme = (dark) => {
+  document.documentElement.classList.toggle('dark', dark);
+  try { localStorage.setItem('rafeeqi_admin_dark', dark ? '1' : '0'); } catch {}
+};
+applyTheme(localStorage.getItem('rafeeqi_admin_dark') === '1');
+const toggleTheme = () => applyTheme(!document.documentElement.classList.contains('dark'));
+$('themeBtn').onclick = toggleTheme;
+$('themeBtnTop').onclick = toggleTheme;
+
+$('go').onclick = async () => {
+  $('lerr').textContent = '';
+  let id = $('u').value.trim();
+  if (!id.includes('@')) id = id.replace(/\D/g, '') + '@phone.rafeeqi.app';
+  try { await signInWithEmailAndPassword(auth, id, $('p').value); }
+  catch (e) { $('lerr').textContent = 'بيانات الدخول غير صحيحة.'; }
+};
+$('out').onclick = () => signOut(auth);
+$('outTop').onclick = () => signOut(auth);
+$('refreshBtn').onclick = () => load();
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    $('login').classList.remove('hide'); $('app').classList.add('hide'); $('outTop').classList.add('hide'); $('who').textContent = '';
+    return;
+  }
+  const a = await getDoc(doc(db, 'admins', user.uid)).catch(() => null);
+  if (!a || !a.exists()) { $('lerr').textContent = 'هذا الحساب ليس مسؤولاً.'; await signOut(auth); return; }
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  if (window.innerWidth <= 900) $('outTop').classList.remove('hide');
+  $('who').textContent = user.email;
+  await load();
+});
+
+async function load() {
+  $('aerr').textContent = 'جاري تحميل البيانات...';
+  try {
+    const PAGE_LIMIT = 500;
+    const [u, p, s, an] = await Promise.all([
+      getDocs(query(collection(db, 'users'), limit(PAGE_LIMIT))),
+      getDocs(query(collection(db, 'patients'), limit(PAGE_LIMIT))),
+      getDocs(query(collection(db, 'subscriptions'), limit(PAGE_LIMIT))),
+      getDocs(query(collection(db, 'announcements'), limit(100))),
+    ]);
+    USERS = u.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    PATIENTS = p.docs.map((d) => ({ code: d.id, ...d.data() }));
+    SUBS = {}; s.docs.forEach((d) => { SUBS[d.id] = d.data(); });
+    try {
+      const er = await getDocs(query(collection(db, 'clientErrors'), limit(150)));
+      ERRS = er.docs.map((d) => d.data()).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 100);
+    } catch { ERRS = []; }
+    try {
+      const ws = await getDoc(doc(db, 'settings', 'whatsappSenders'));
+      const d = ws.exists() ? ws.data() : {};
+      WA_CFG = {
+        routingMode: d.routingMode === 'round_robin' ? 'round_robin' : 'failover',
+        senders: Array.isArray(d.senders) ? d.senders : [],
+        assignments: d.assignments && typeof d.assignments === 'object' ? d.assignments : {},
+      };
+    } catch {
+      WA_CFG = { routingMode: 'failover', senders: [], assignments: {} };
+    }
+    try {
+      const pr = await getDoc(doc(db, 'settings', 'pricing'));
+      if (pr.exists()) {
+        const d = pr.data();
+        PRICING = {
+          currency: d.currency || 'EGP',
+          currencyLabel: d.currencyLabel || 'ج.م',
+          fullMonthlyPrice: Number(d.fullMonthlyPrice ?? 99),
+          smartMonthlyPrice: Number(d.smartMonthlyPrice ?? 59),
+          quarterlyDiscountPct: Number(d.quarterlyDiscountPct ?? 10),
+          yearlyDiscountPct: Number(d.yearlyDiscountPct ?? 25),
+          promoBannerText: d.promoBannerText || '',
+          supportWhatsApp: d.supportWhatsApp || '',
+        };
+      }
+    } catch {}
+    try {
+      const cp = await getDocs(query(collection(db, 'coupons'), limit(200)));
+      COUPONS = cp.docs.map((d) => ({ code: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    } catch { COUPONS = []; }
+    ANNS = an.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    const capped = u.size === PAGE_LIMIT || p.size === PAGE_LIMIT || s.size === PAGE_LIMIT;
+    $('aerr').textContent = capped ? `ملاحظة: تم جلب أول ${PAGE_LIMIT} سجل للحفاظ على الحصة المجانية.` : '';
+    $('lastRefresh').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG');
+    render();
+  } catch (e) {
+    $('aerr').textContent = 'تعذر تحميل البيانات (' + (e.code || e.message) + '). تأكد من نشر firestore.rules ومستند admins.';
+  }
+}
+
+const byUid = () => Object.fromEntries(USERS.map((u) => [u.uid, u]));
+const realMeds = (p) => (p.state?.medications || []).filter((m) => m && m.active !== false && !m.isExample && !String(m.id || '').startsWith('med_sample_'));
+const subUntil = (uid) => { const t = SUBS[uid]?.activeUntil; return t?.toDate ? t.toDate() : null; };
+const subActive = (uid) => { const d = subUntil(uid); return d && d.getTime() > Date.now(); };
+const isLowMed = (m) => Number(m.stock ?? 0) <= Number(m.minStock ?? 5);
+
+const patientMeta = (p, U) => {
+  const owner = U[p.patientUid] || {};
+  const age = p.patientAge ?? owner.age ?? null;
+  const countryName = p.patientCountryName || owner.countryName || owner.country || p.patientCountry || '';
+  const governorate = p.patientGovernorate || owner.governorate || '';
+  const hasChronic = p.hasChronicDiseases ?? owner.hasChronicDiseases ?? null;
+  const chronicDiseases = (Array.isArray(p.chronicDiseases) && p.chronicDiseases.length ? p.chronicDiseases : owner.chronicDiseases) || [];
+  const chronicNotes = p.chronicDiseasesNotes || owner.chronicDiseasesNotes || '';
+  const meds = realMeds(p);
+  const vitals = Array.isArray(p.state?.vitals) ? p.state.vitals : [];
+  const lastVital = vitals[0] || null;
+  const lowMeds = meds.filter(isLowMed);
+  const cgUids = Array.isArray(p.caregiverUids) ? p.caregiverUids : [];
+  const cgNames = cgUids.map((id) => U[id]?.displayName || p.caregiverInfo?.[id]?.name || id.slice(0, 6));
+  const subCount = cgUids.filter(subActive).length;
+  return {
+    code: p.code,
+    name: p.patientName || owner.displayName || '—',
+    phone: owner.phone ? `${owner.countryCode || ''} ${owner.phone}` : '—',
+    age, countryName, governorate, hasChronic, chronicDiseases, chronicNotes,
+    meds, lowMeds, vitals, lastVital, cgUids, cgNames, subCount, owner, raw: p,
+  };
+};
+
+const formatVital = (v) => {
+  if (!v) return '—';
+  if (v.type === 'bp') return `ضغط ${v.systolic}/${v.diastolic}`;
+  if (v.type === 'sugar') return `سكر ${v.value}`;
+  if (v.type === 'pulse') return `نبض ${v.value}`;
+  return `حرارة ${v.value}°`;
+};
+
+const isAbnormalVital = (v) => {
+  if (!v) return false;
+  if (v.type === 'bp') return (v.systolic ?? 0) >= 160 || (v.systolic ?? 999) <= 90 || (v.diastolic ?? 0) >= 100 || (v.diastolic ?? 999) <= 50;
+  if (v.type === 'sugar') return (v.value ?? 0) >= 250 || (v.value ?? 999) <= 70;
+  if (v.type === 'pulse') return (v.value ?? 0) >= 120 || (v.value ?? 999) <= 50;
+  if (v.type === 'temp') return (v.value ?? 0) >= 38.5 || (v.value ?? 99) <= 35.5;
+  return false;
+};
+
+const barList = (entries, emptyText, cls = '') => {
+  if (!entries.length) return `<p class="muted" style="margin:0">${emptyText}</p>`;
+  const max = entries[0][1] || 1;
+  return entries.map(([label, count]) => `
+    <div class="bar-row">
+      <div style="width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(label)}">${esc(label)}</div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.max(4, (count / max) * 100)}%"></div></div>
+      <b style="min-width:26px;text-align:left">${count}</b>
+    </div>`).join('');
+};
+
+const donutSvg = (items, centerLabel, centerVal) => {
+  const total = items.reduce((n, x) => n + x.value, 0);
+  const r = 44, c = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = total > 0
+    ? items.filter((x) => x.value > 0).map((x) => {
+        const len = (x.value / total) * c;
+        const svg = `<circle cx="58" cy="58" r="${r}" fill="none" stroke="${x.color}" stroke-width="15" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 58 58)" />`;
+        offset += len;
+        return svg;
+      }).join('')
+    : '';
+  const legend = items.map((x) => `<div class="lg"><span class="dot" style="background:${x.color}"></span><span>${esc(x.label)}</span><b style="margin-right:auto">${x.value}</b><span class="muted">(${total ? Math.round((x.value / total) * 100) : 0}%)</span></div>`).join('');
+  return `<div class="donut-wrap">
+    <svg width="116" height="116" viewBox="0 0 116 116" aria-label="${esc(centerLabel)}">
+      <circle cx="58" cy="58" r="${r}" fill="none" stroke="var(--line)" stroke-width="15" />
+      ${arcs}
+      <text x="58" y="55" text-anchor="middle" font-size="18" font-weight="900" fill="var(--ink)">${esc(centerVal)}</text>
+      <text x="58" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(centerLabel)}</text>
+    </svg>
+    <div class="donut-legend">${legend}</div>
+  </div>`;
+};
+
+const lineAreaSvg = (points) => {
+  const w = 520, h = 150, padX = 24, padY = 18;
+  const max = Math.max(1, ...points.map((p) => p.value));
+  const stepX = points.length > 1 ? (w - padX * 2) / (points.length - 1) : 0;
+  const coords = points.map((p, i) => ({
+    x: padX + i * stepX,
+    y: h - padY - (p.value / max) * (h - padY * 2),
+    ...p,
+  }));
+  const line = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area = `${line} L${coords[coords.length - 1].x.toFixed(1)},${h - padY} L${coords[0].x.toFixed(1)},${h - padY} Z`;
+  const dots = coords.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="var(--brand)"><title>${esc(p.label)}: ${p.value}</title></circle>`).join('');
+  const labels = coords.filter((_, i) => i === 0 || i === 4 || i === 9 || i === coords.length - 1)
+    .map((p) => `<text x="${p.x.toFixed(1)}" y="${h - 2}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(p.label)}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:155px;display:block">
+    <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14b8a6" stop-opacity="0.35"/><stop offset="100%" stop-color="#14b8a6" stop-opacity="0.02"/></linearGradient></defs>
+    <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="var(--line)" stroke-width="1"/>
+    <path d="${area}" fill="url(#gArea)"/>
+    <path d="${line}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${labels}
+  </svg>`;
+};
+
+function render() {
+  const U = byUid();
+  const patients = USERS.filter((u) => u.role === 'patient');
+  const caregivers = USERS.filter((u) => u.role === 'caregiver');
+  const metas = PATIENTS.map((p) => patientMeta(p, U));
+  const linked = metas.reduce((n, m) => n + m.cgUids.length, 0);
+  const subsActive = Object.keys(SUBS).filter(subActive).length;
+  const subsExpired = Object.keys(SUBS).filter((uid) => { const d = subUntil(uid); return d && d.getTime() <= Date.now(); }).length;
+  const subsFree = Math.max(0, caregivers.length - subsActive - subsExpired);
+  const allMeds = metas.reduce((n, m) => n + m.meds.length, 0);
+  const chronicCount = metas.filter((m) => m.hasChronic === true).length;
+  const lowCount = metas.filter((m) => m.lowMeds.length > 0).length;
+  const activeCoupons = COUPONS.filter((c) => c.active !== false && (!c.expiresAtMs || c.expiresAtMs > Date.now())).length;
+
+  let taken = 0, skipped = 0, snoozed = 0;
+  let abnormalVitals = 0;
+  const vitalStats = { bp: { label: 'ضغط الدم', ok: 0, bad: 0 }, sugar: { label: 'السكر', ok: 0, bad: 0 }, pulse: { label: 'النبض', ok: 0, bad: 0 }, temp: { label: 'الحرارة', ok: 0, bad: 0 } };
+  metas.forEach((m) => {
+    Object.values(m.raw.state?.doseLogs || {}).forEach((l) => {
+      if (l?.status === 'taken') taken++;
+      else if (l?.status === 'skipped') skipped++;
+      else if (l?.status === 'snoozed') snoozed++;
+    });
+    m.vitals.forEach((v) => {
+      const ab = isAbnormalVital(v);
+      if (ab) abnormalVitals++;
+      const bucket = vitalStats[v.type];
+      if (bucket) { if (ab) bucket.bad++; else bucket.ok++; }
+    });
+  });
+  const totalLogged = taken + skipped + snoozed;
+  const adhPct = (taken + skipped) > 0 ? Math.round((taken / (taken + skipped)) * 100) + '%' : '—';
+  const totalRevenue = Object.values(SUBS).reduce((n, s) => n + (Number(s?.pricePaid) || 0), 0);
+
+  $('bdgPat').textContent = PATIENTS.length;
+  $('bdgSub').textContent = subsActive;
+  $('bdgCpn').textContent = activeCoupons;
+  $('bdgWa').textContent = WA_CFG.senders.filter((s) => s.enabled !== false).length;
+  $('bdgErr').textContent = ERRS.length;
+
+  $('stats').innerHTML = [
+    ['👥', 'إجمالي المستخدمين', USERS.length],
+    ['🩺', 'المرضى المسجّلين', patients.length],
+    ['🤝', 'المرافقون', caregivers.length],
+    ['🔗', 'روابط مريض↔مرافق', linked],
+    ['💊', 'إجمالي الأدوية', allMeds],
+    ['✅', 'معدل الالتزام المسجّل', adhPct],
+    ['💳', 'اشتراكات فعّالة', subsActive],
+    ['🎟️', 'كوبونات فعّالة', activeCoupons],
+    ['🚨', 'قياسات غير طبيعية', abnormalVitals],
+    ['💰', 'إيرادات مسجّلة', totalRevenue > 0 ? `${totalRevenue} ${PRICING.currencyLabel}` : `0 ${PRICING.currencyLabel}`],
+  ].map(([ico, lbl, val]) => `<div class="stat"><div class="ico">${ico}</div><div><b>${esc(val)}</b><span>${esc(lbl)}</span></div></div>`).join('');
+
+  // Donut charts
+  $('chRoles').innerHTML = donutSvg([
+    { label: 'مرضى', value: patients.length, color: '#0f9d8a' },
+    { label: 'مرافقون', value: caregivers.length, color: '#0284c7' },
+  ], 'مستخدم', USERS.length);
+
+  $('chSubs').innerHTML = donutSvg([
+    { label: 'فعّال', value: subsActive, color: '#10b981' },
+    { label: 'منتهي', value: subsExpired, color: '#ef4444' },
+    { label: 'مجاني', value: subsFree, color: '#94a3b8' },
+  ], 'مرافق', caregivers.length);
+
+  $('chAdh').innerHTML = donutSvg([
+    { label: 'أُخذت', value: taken, color: '#10b981' },
+    { label: 'تخطي', value: skipped, color: '#ef4444' },
+    { label: 'تأجيل', value: snoozed, color: '#f59e0b' },
+  ], 'جرعة', totalLogged);
+
+  // 14-day growth chart
+  const dayBuckets = [];
+  for (let i = 13; i >= 0; i--) {
+    const dt = new Date();
+    dt.setDate(dt.getDate() - i);
+    const key = dt.toISOString().slice(0, 10);
+    const lbl = `${dt.getDate()}/${dt.getMonth() + 1}`;
+    dayBuckets.push({ key, label: lbl, value: 0 });
+  }
+  const bucketMap = Object.fromEntries(dayBuckets.map((b) => [b.key, b]));
+  USERS.forEach((u) => {
+    const k = String(u.createdAt || '').slice(0, 10);
+    if (bucketMap[k]) bucketMap[k].value++;
+  });
+  $('chGrowth').innerHTML = lineAreaSvg(dayBuckets);
+
+  // Age distribution column chart
+  const ageBins = [
+    { label: '< 20', value: 0 },
+    { label: '20–39', value: 0 },
+    { label: '40–59', value: 0 },
+    { label: '60–74', value: 0 },
+    { label: '75+', value: 0 },
+  ];
+  metas.forEach((m) => {
+    const a = Number(m.age);
+    if (!Number.isFinite(a) || a <= 0) return;
+    if (a < 20) ageBins[0].value++;
+    else if (a < 40) ageBins[1].value++;
+    else if (a < 60) ageBins[2].value++;
+    else if (a < 75) ageBins[3].value++;
+    else ageBins[4].value++;
+  });
+  const ageMax = Math.max(1, ...ageBins.map((b) => b.value));
+  $('chAges').innerHTML = ageBins.some((b) => b.value > 0)
+    ? `<div class="col-chart">${ageBins.map((b) => `<div class="col-item"><span class="col-val">${b.value}</span><div class="col-bar" style="height:${Math.max(4, Math.round((b.value / ageMax) * 115))}px"></div><span class="col-lbl">${esc(b.label)}</span></div>`).join('')}</div>`
+    : '<p class="muted" style="margin:0">لا توجد بيانات أعمار للمرضى بعد.</p>';
+
+  // Vital measurements stacked bar chart
+  $('chVitals').innerHTML = Object.values(vitalStats).map((vs) => {
+    const tot = vs.ok + vs.bad;
+    const okPct = tot ? (vs.ok / tot) * 100 : 0;
+    const badPct = tot ? (vs.bad / tot) * 100 : 0;
+    return `<div class="bar-row">
+      <div style="width:90px;font-weight:700">${esc(vs.label)}</div>
+      <div class="stack-bar"><div class="stack-ok" style="width:${okPct}%"></div><div class="stack-bad" style="width:${badPct}%"></div></div>
+      <span class="muted" style="min-width:95px;text-align:left"><b style="color:var(--ok)">${vs.ok}</b> / <b style="color:var(--bad)">${vs.bad}</b></span>
+    </div>`;
+  }).join('') + '<div class="muted" style="margin-top:6px">الأخضر: طبيعي — الأحمر: غير طبيعي / يحتاج متابعة</div>';
+
+  // Overview horizontal bars
+  const medCounts = {}, chronicCounts = {}, countryCounts = {};
+  metas.forEach((m) => {
+    const seen = new Set();
+    m.meds.forEach((med) => {
+      const k = String(med.name || '').trim().toLowerCase();
+      if (k && !seen.has(k)) { seen.add(k); medCounts[k] = (medCounts[k] || 0) + 1; }
+    });
+    m.chronicDiseases.forEach((d) => { chronicCounts[d] = (chronicCounts[d] || 0) + 1; });
+    const cKey = m.countryName || 'غير محدد';
+    countryCounts[cKey] = (countryCounts[cKey] || 0) + 1;
+  });
+  $('ovMeds').innerHTML = barList(Object.entries(medCounts).sort((a, b) => b[1] - a[1]).slice(0, 7), 'لا توجد أدوية بعد');
+  $('ovChronic').innerHTML = barList(Object.entries(chronicCounts).sort((a, b) => b[1] - a[1]).slice(0, 7), 'لا توجد بيانات أمراض مزمنة بعد', 'warn');
+  $('ovCountries').innerHTML = barList(Object.entries(countryCounts).sort((a, b) => b[1] - a[1]).slice(0, 10), 'لا توجد بيانات دول بعد', 'info');
+
+  renderPatients(); renderMeds(); renderSubs(); renderPricing(); renderWa(); renderAnn(); renderErrs();
+}
+
+function filteredPatientMetas() {
+  const U = byUid();
+  const q = $('q1').value.trim().toLowerCase();
+  return PATIENTS.map((p) => patientMeta(p, U)).filter((m) => {
+    if (PATIENT_FILTER === 'chronic' && m.hasChronic !== true) return false;
+    if (PATIENT_FILTER === 'lowstock' && m.lowMeds.length === 0) return false;
+    if (PATIENT_FILTER === 'nocg' && m.cgUids.length > 0) return false;
+    if (PATIENT_FILTER === 'sub' && m.subCount === 0) return false;
+    if (!q) return true;
+    const hay = [
+      m.name, m.phone, m.code, m.countryName, m.governorate,
+      ...m.chronicDiseases, m.chronicNotes,
+      ...m.meds.map((x) => x.name), ...m.cgNames,
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderPatients() {
+  const rows = filteredPatientMetas();
+  $('ptb').innerHTML = rows.map((m) => {
+    const loc = [m.countryName, m.governorate].filter(Boolean).join(' — ') || '—';
+    const chronicHtml = m.hasChronic === true
+      ? (m.chronicDiseases.length
+          ? m.chronicDiseases.map((d) => `<span class="pill warn">${esc(d)}</span>`).join('')
+          : `<span class="pill warn">نعم</span>`)
+      : m.hasChronic === false
+      ? '<span class="pill ok">لا يوجد</span>'
+      : '<span class="pill">غير محدد</span>';
+    const cgHtml = m.cgNames.length
+      ? `${m.cgNames.map((c) => `<span class="pill info">${esc(c)}</span>`).join('')}${m.subCount ? `<div style="margin-top:3px"><span class="pill ok">مشترك: ${m.subCount}</span></div>` : ''}`
+      : '<span class="muted">لا يوجد</span>';
+    const medHtml = `<b>${m.meds.length}</b>${m.lowMeds.length ? ` <span class="pill no">منخفض: ${m.lowMeds.length}</span>` : ''}<div class="muted">${m.meds.slice(0, 3).map((x) => esc(x.name)).join('، ')}${m.meds.length > 3 ? '...' : ''}</div>`;
+    const vitalHtml = m.lastVital
+      ? `<span class="pill ${isAbnormalVital(m.lastVital) ? 'no' : 'ok'}">${esc(formatVital(m.lastVital))}</span><div class="muted">${esc(fmtDate(m.lastVital.dateTime))}</div>`
+      : '<span class="muted">—</span>';
+    return `<tr>
+      <td><b>${esc(m.name)}</b><div class="muted" dir="ltr">${esc(m.code)}</div></td>
+      <td dir="ltr">${esc(m.phone)}</td>
+      <td>${m.age ? `<b>${esc(m.age)}</b> سنة` : '—'}</td>
+      <td>${esc(loc)}</td>
+      <td>${chronicHtml}</td>
+      <td>${cgHtml}</td>
+      <td>${medHtml}</td>
+      <td>${vitalHtml}</td>
+      <td><button class="sm soft" data-act="view-pat" data-code="${esc(m.code)}">عرض التفاصيل</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">لا توجد نتائج مطابقة</td></tr>';
+}
+
+function openPatientModal(code) {
+  const U = byUid();
+  const p = PATIENTS.find((x) => x.code === code);
+  if (!p) return;
+  const m = patientMeta(p, U);
+  $('pmTitle').textContent = `🩺 ${m.name}`;
+  $('pmSub').textContent = `${m.code}  •  ${m.phone}`;
+
+  const logs = Object.entries(p.state?.doseLogs || {}).sort((a, b) => String(b[1]?.timestamp || '').localeCompare(String(a[1]?.timestamp || ''))).slice(0, 30);
+  const rems = Array.isArray(p.state?.reminders) ? p.state.reminders : [];
+  const cgCfg = p.state?.caregiverConfig;
+
+  const kv = [
+    ['الاسم الكامل', m.name],
+    ['رقم الهاتف', m.phone],
+    ['العمر', m.age ? `${m.age} سنة` : 'غير محدد'],
+    ['الدولة والمحافظة', [m.countryName, m.governorate].filter(Boolean).join(' — ') || 'غير محدد'],
+    ['المنطقة الزمنية', p.tz || 'Africa/Cairo'],
+    ['الأمراض المزمنة', m.hasChronic === true ? (m.chronicDiseases.join('، ') || 'نعم') + (m.chronicNotes ? ` (${m.chronicNotes})` : '') : m.hasChronic === false ? 'لا يوجد' : 'غير محدد'],
+    ['تعديل المخزون للمرافق', p.allowEditMeds === false ? 'مغلق' : 'مسموح'],
+    ['آخر تحديث سحابي', fmtDateTime(p.state?.lastUpdated)],
+  ].map(([k, v]) => `<div class="kv"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+
+  const cgsHtml = m.cgUids.length
+    ? m.cgUids.map((uid) => {
+        const cu = U[uid] || {};
+        const name = cu.displayName || p.caregiverInfo?.[uid]?.name || uid.slice(0, 8);
+        const ph = cu.phone ? `${cu.countryCode || ''} ${cu.phone}` : (p.caregiverInfo?.[uid]?.phone || '—');
+        const sub = subActive(uid);
+        return `<tr><td><b>${esc(name)}</b></td><td dir="ltr">${esc(ph)}</td><td>${cu.followUpPlan === 'smart' ? 'ذكية' : 'كاملة'}</td><td>${sub ? '<span class="pill ok">فعّال</span>' : '<span class="pill">مجاني</span>'}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="4" class="muted">لا يوجد مرافقون معتمدون</td></tr>';
+
+  const medsHtml = m.meds.length
+    ? m.meds.map((med) => `<tr>
+        <td><b>${esc(med.name)}</b><div class="muted">${esc(med.activeIngredient || '')} ${esc(med.strength || '')}</div></td>
+        <td>${esc(med.dose)} ${esc(med.form || '')}</td>
+        <td dir="ltr">${esc((med.times || []).join(', '))}</td>
+        <td>${esc(med.foodTiming || '—')}</td>
+        <td><span class="pill ${isLowMed(med) ? 'no' : 'ok'}">${esc(med.stock ?? 0)}</span></td>
+        <td>${esc(med.notes || '—')}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="muted">لا توجد أدوية مسجّلة</td></tr>';
+
+  const vitalsHtml = m.vitals.length
+    ? m.vitals.slice(0, 20).map((v) => `<tr>
+        <td>${esc(fmtDateTime(v.dateTime))}</td>
+        <td><span class="pill ${isAbnormalVital(v) ? 'no' : 'ok'}">${esc(formatVital(v))}</span></td>
+        <td>${esc(v.sugarContext === 'fasting' ? 'صائم' : v.sugarContext === 'post_prandial' ? 'بعد الأكل' : v.sugarContext === 'random' ? 'عشوائي' : '—')}</td>
+        <td>${esc(v.notes || '—')}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="4" class="muted">لا توجد قياسات مسجّلة</td></tr>';
+
+  const remsHtml = rems.length
+    ? rems.map((r) => `<span class="pill ${r.active ? 'info' : ''}">${esc(r.title)} (${esc((r.times || []).join(', '))})</span>`).join(' ')
+    : '<span class="muted">لا توجد منبّهات قياسات/تذكيرات</span>';
+
+  const logsHtml = logs.length
+    ? logs.map(([k, l]) => {
+        const st = l?.status === 'taken' ? '<span class="pill ok">أُخذت</span>' : l?.status === 'skipped' ? '<span class="pill no">تخطي</span>' : '<span class="pill warn">تأجيل</span>';
+        return `<tr><td dir="ltr">${esc(k)}</td><td>${st}</td><td>${esc(fmtDateTime(l?.timestamp))}</td><td>${esc(l?.reportedBy === 'caregiver' ? 'مرافق' : 'مريض')}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="4" class="muted">لا توجد سجلات جرعات</td></tr>';
+
+  const quickWa = cgCfg && (cgCfg.phone || cgCfg.secondaryPhone)
+    ? `<div class="muted" style="margin-top:8px">أرقام واتساب السريعة: <b>${esc(cgCfg.name || '')}</b> <span dir="ltr">${esc((cgCfg.countryCode || '') + (cgCfg.phone || ''))}</span>${cgCfg.secondaryPhone ? ` • <b>${esc(cgCfg.secondaryName || '')}</b> <span dir="ltr">${esc((cgCfg.secondaryCountryCode || '') + (cgCfg.secondaryPhone || ''))}</span>` : ''}</div>`
+    : '';
+
+  $('pmBody').innerHTML = `
+    <div class="kv-grid">${kv}</div>
+    <h3 style="font-size:14px;margin:14px 0 8px">🤝 المرافقون المعتمدون (${m.cgUids.length})</h3>
+    <div class="wrap"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th>الخطة</th><th>الاشتراك</th></tr></thead><tbody>${cgsHtml}</tbody></table></div>
+    ${quickWa}
+    <h3 style="font-size:14px;margin:16px 0 8px">💊 الأدوية (${m.meds.length})</h3>
+    <div class="wrap"><table><thead><tr><th>الدواء</th><th>الجرعة</th><th>المواعيد</th><th>التوقيت</th><th>المخزون</th><th>ملاحظات</th></tr></thead><tbody>${medsHtml}</tbody></table></div>
+    <h3 style="font-size:14px;margin:16px 0 8px">🔔 منبّهات القياسات والتذكيرات (${rems.length})</h3>
+    <div>${remsHtml}</div>
+    <h3 style="font-size:14px;margin:16px 0 8px">📈 آخر القياسات الحيوية (${m.vitals.length})</h3>
+    <div class="wrap"><table><thead><tr><th>الوقت</th><th>القيمة</th><th>السياق</th><th>ملاحظات</th></tr></thead><tbody>${vitalsHtml}</tbody></table></div>
+    <h3 style="font-size:14px;margin:16px 0 8px">🗂️ آخر سجلات الجرعات</h3>
+    <div class="wrap"><table><thead><tr><th>المفتاح</th><th>الحالة</th><th>الوقت</th><th>بواسطة</th></tr></thead><tbody>${logsHtml}</tbody></table></div>
+  `;
+  $('pModal').classList.remove('hide');
+}
+$('pmClose').onclick = () => $('pModal').classList.add('hide');
+$('pModal').onclick = (e) => { if (e.target === $('pModal')) $('pModal').classList.add('hide'); };
+
+$('exportCsv').onclick = () => {
+  const rows = filteredPatientMetas();
+  const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const header = ['الاسم', 'كود الربط', 'الهاتف', 'العمر', 'الدولة', 'المحافظة', 'أمراض مزمنة', 'تفاصيل الأمراض', 'عدد المرافقين', 'أسماء المرافقين', 'عدد الأدوية', 'أسماء الأدوية', 'آخر قياس'];
+  const lines = [header.map(csvEsc).join(',')];
+  rows.forEach((m) => lines.push([
+    m.name, m.code, m.phone, m.age ?? '', m.countryName, m.governorate,
+    m.hasChronic === true ? 'نعم' : m.hasChronic === false ? 'لا' : '',
+    [...m.chronicDiseases, m.chronicNotes].filter(Boolean).join(' | '),
+    m.cgUids.length, m.cgNames.join(' | '), m.meds.length, m.meds.map((x) => x.name).join(' | '),
+    m.lastVital ? formatVital(m.lastVital) : '',
+  ].map(csvEsc).join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rafeeqi_patients_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+};
+
+function renderMeds() {
+  const q = $('qMeds').value.trim().toLowerCase();
+  const count = {};
+  PATIENTS.forEach((p) => {
+    const seen = new Set();
+    realMeds(p).forEach((m) => {
+      const k = String(m.name || '').trim().toLowerCase();
+      if (k && !seen.has(k) && (!q || k.includes(q))) { seen.add(k); count[k] = (count[k] || 0) + 1; }
+    });
+  });
+  const list = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 40);
+  $('medchart').innerHTML = barList(list, 'لا توجد أدوية مطابقة');
+}
+
+function findCouponObj(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!code) return null;
+  return COUPONS.find((c) => c.code === code) || null;
+}
+
+function calcSubPrice(plan, days, cpn) {
+  const months = days >= 360 ? 12 : days >= 85 ? 3 : 1;
+  const monthly = plan === 'smart' ? PRICING.smartMonthlyPrice : PRICING.fullMonthlyPrice;
+  const base = Math.max(0, monthly * months);
+  const discPct = months === 12 ? PRICING.yearlyDiscountPct : months === 3 ? PRICING.quarterlyDiscountPct : 0;
+  const afterDur = Math.max(0, Math.round((base * (100 - discPct)) / 100));
+  let cpnDisc = 0;
+  if (cpn && cpn.active !== false && (!cpn.expiresAtMs || cpn.expiresAtMs > Date.now()) && (!(cpn.maxUses > 0) || (cpn.usedCount || 0) < cpn.maxUses) && (cpn.plan === 'all' || !cpn.plan || cpn.plan === plan) && (!cpn.minMonths || months >= cpn.minMonths)) {
+    cpnDisc = cpn.discountType === 'percent'
+      ? Math.round((afterDur * Math.min(100, Math.max(0, Number(cpn.discountValue) || 0))) / 100)
+      : Math.min(afterDur, Math.max(0, Math.round(Number(cpn.discountValue) || 0)));
+  }
+  return { months, base, afterDur, cpnDisc, total: Math.max(0, afterDur - cpnDisc) };
+}
+
+function updateSubCouponHint() {
+  const raw = ($('subCoupon')?.value || '').trim().toUpperCase();
+  if (!raw) { $('subCouponHint').textContent = ''; return; }
+  const c = findCouponObj(raw);
+  if (!c) { $('subCouponHint').innerHTML = `<span class="err">الكوبون (${esc(raw)}) غير موجود في قائمة الكوبونات.</span>`; return; }
+  if (c.active === false) { $('subCouponHint').innerHTML = `<span class="err">الكوبون (${esc(c.code)}) متوقف حالياً.</span>`; return; }
+  if (c.expiresAtMs && c.expiresAtMs <= Date.now()) { $('subCouponHint').innerHTML = `<span class="err">الكوبون (${esc(c.code)}) منتهي الصلاحية.</span>`; return; }
+  if (c.maxUses > 0 && (c.usedCount || 0) >= c.maxUses) { $('subCouponHint').innerHTML = `<span class="err">الكوبون (${esc(c.code)}) وصل للحد الأقصى للاستخدام.</span>`; return; }
+  const desc = c.discountType === 'percent' ? `${c.discountValue}%` : `${c.discountValue} ${PRICING.currencyLabel}`;
+  $('subCouponHint').innerHTML = `<span style="color:var(--ok);font-weight:700">✅ كوبون جاهز للتطبيق عند التفعيل: ${esc(c.code)} (خصم ${esc(desc)})</span>`;
+}
+
+function renderSubs() {
+  const q = $('q2').value.trim().toLowerCase();
+  const rows = USERS.filter((u) => u.role === 'caregiver').filter((u) => !q || ((u.displayName || '') + (u.phone || '')).toLowerCase().includes(q));
+  const senderOptions = (selected) =>
+    `<option value="">تلقائي (حسب التوزيع)</option>` +
+    WA_CFG.senders.map((s) => `<option value="${esc(s.id)}" ${s.id === selected ? 'selected' : ''}>${esc(s.label)}${s.displayPhone ? ' — ' + esc(s.displayPhone) : ''}${s.enabled === false ? ' (متوقف)' : ''}</option>`).join('');
+  $('stb').innerHTML = rows.map((u) => {
+    const d = subUntil(u.uid); const act = subActive(u.uid); const sub = SUBS[u.uid] || {};
+    const assigned = WA_CFG.assignments[u.uid] || '';
+    const paidTxt = sub.pricePaid != null ? `<div class="muted">${esc(sub.pricePaid)} ${esc(sub.currencyLabel || PRICING.currencyLabel)}${sub.couponCode ? ` • <span class="pill info">${esc(sub.couponCode)}</span>` : ''}</div>` : '';
+    return `<tr><td><b>${esc(u.displayName)}</b></td><td dir="ltr">${esc((u.countryCode || '') + ' ' + (u.phone || ''))}</td>
+      <td>${u.followUpPlan === 'smart' ? '<span class="pill info">ذكية</span>' : '<span class="pill">كاملة</span>'}</td>
+      <td><select data-act="assign-wa" data-uid="${esc(u.uid)}" style="padding:5px 8px;font-size:12px;max-width:190px">${senderOptions(assigned)}</select></td>
+      <td>${act ? '<span class="pill ok">فعّال</span>' : d ? '<span class="pill no">منتهي</span>' : '<span class="pill">مجاني</span>'}</td>
+      <td>${fmtDate(d)}${paidTxt}</td>
+      <td class="row"><button class="sm" data-act="add" data-uid="${esc(u.uid)}" data-days="30">+30</button><button class="sm ghost" data-act="add" data-uid="${esc(u.uid)}" data-days="90">+90</button><button class="sm ghost" data-act="add" data-uid="${esc(u.uid)}" data-days="365">+سنة</button>${d ? `<button class="sm bad" data-act="cancel" data-uid="${esc(u.uid)}">إلغاء</button>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">لا يوجد مرافقون</td></tr>';
+  updateSubCouponHint();
+}
+
+function renderPricingPreview() {
+  const [, curLbl] = ($('prCurrency').value || 'EGP|ج.م').split('|');
+  const full = Math.max(0, Number($('prFull').value) || 0);
+  const smart = Math.max(0, Number($('prSmart').value) || 0);
+  const qd = Math.min(90, Math.max(0, Number($('prQDisc').value) || 0));
+  const yd = Math.min(90, Math.max(0, Number($('prYDisc').value) || 0));
+  const items = [
+    ['الكاملة — شهري', full],
+    ['الكاملة — 3 شهور', Math.round((full * 3 * (100 - qd)) / 100)],
+    ['الكاملة — سنة', Math.round((full * 12 * (100 - yd)) / 100)],
+    ['الذكية — شهري', smart],
+    ['الذكية — 3 شهور', Math.round((smart * 3 * (100 - qd)) / 100)],
+    ['الذكية — سنة', Math.round((smart * 12 * (100 - yd)) / 100)],
+  ];
+  $('prPreview').innerHTML = items.map(([lbl, val]) => `<div class="price-box"><span class="muted">${esc(lbl)}</span><b>${esc(val)} ${esc(curLbl)}</b></div>`).join('');
+}
+
+function renderPricing() {
+  const match = [...$('prCurrency').options].find((o) => o.value.startsWith(PRICING.currency + '|'));
+  if (match) $('prCurrency').value = match.value;
+  $('prFull').value = PRICING.fullMonthlyPrice;
+  $('prSmart').value = PRICING.smartMonthlyPrice;
+  $('prQDisc').value = PRICING.quarterlyDiscountPct;
+  $('prYDisc').value = PRICING.yearlyDiscountPct;
+  $('prWa').value = PRICING.supportWhatsApp || '';
+  $('prPromo').value = PRICING.promoBannerText || '';
+  renderPricingPreview();
+
+  $('cpTb').innerHTML = COUPONS.map((c) => {
+    const expired = c.expiresAtMs && c.expiresAtMs <= Date.now();
+    const maxed = c.maxUses > 0 && (c.usedCount || 0) >= c.maxUses;
+    const discTxt = c.discountType === 'percent' ? `${c.discountValue}%` : `${c.discountValue} ${PRICING.currencyLabel}`;
+    const planTxt = c.plan === 'full' ? 'كاملة فقط' : c.plan === 'smart' ? 'ذكية فقط' : 'كل الخطط';
+    const condTxt = c.minMonths && c.minMonths > 1 ? ` • حد أدنى ${c.minMonths} ش` : '';
+    const useTxt = c.maxUses > 0 ? `${c.usedCount || 0} / ${c.maxUses}` : `${c.usedCount || 0} / مفتوح`;
+    const statusHtml = c.active === false
+      ? '<span class="pill no">متوقف</span>'
+      : expired
+      ? '<span class="pill warn">منتهي</span>'
+      : maxed
+      ? '<span class="pill warn">مكتمل</span>'
+      : '<span class="pill ok">فعّال</span>';
+    return `<tr>
+      <td><b dir="ltr" style="font-family:monospace">${esc(c.code)}</b>${c.note ? `<div class="muted">${esc(c.note)}</div>` : ''}</td>
+      <td><span class="pill info">${esc(discTxt)}</span></td>
+      <td>${esc(planTxt + condTxt)}</td>
+      <td>${esc(useTxt)}</td>
+      <td>${c.expiresAtMs ? esc(fmtDate(c.expiresAtMs)) : 'دائم'}</td>
+      <td>${statusHtml}</td>
+      <td class="row">
+        <button class="sm ghost" data-act="cp-toggle" data-code="${esc(c.code)}">${c.active === false ? 'تفعيل' : 'إيقاف'}</button>
+        <button class="sm ghost" data-act="cp-edit" data-code="${esc(c.code)}">تعديل</button>
+        <button class="sm bad" data-act="cp-del" data-code="${esc(c.code)}">حذف</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">لا توجد كوبونات خصم بعد</td></tr>';
+}
+
+function resetCouponForm() {
+  CPN_EDIT_CODE = null;
+  $('cpnFormTitle').textContent = '🎟️ إضافة كوبون خصم جديد للمرافق';
+  $('cpSave').textContent = 'إضافة الكوبون';
+  $('cpCancel').classList.add('hide');
+  $('cpCode').value = ''; $('cpCode').disabled = false;
+  $('cpType').value = 'percent'; $('cpVal').value = '20'; $('cpPlan').value = 'all';
+  $('cpMinM').value = '1'; $('cpMax').value = '0'; $('cpExp').value = '';
+  $('cpNote').value = ''; $('cpActive').checked = true; $('cpMsg').textContent = '';
+}
+
+function syncWaProviderFields() {
+  const isWati = $('wfProvider').value === 'wati';
+  $('wfMetaBox').classList.toggle('hide', isWati);
+  $('wfWatiChBox').classList.toggle('hide', !isWati);
+  $('wfWatiBaseBox').classList.toggle('hide', !isWati);
+}
+function resetWaForm() {
+  WA_EDIT_ID = null;
+  $('waFormTitle').textContent = '➕ إضافة رقم إرسال جديد';
+  $('wfSubmit').textContent = 'إضافة الرقم';
+  $('wfCancel').classList.add('hide');
+  $('wfLabel').value = ''; $('wfPhone').value = ''; $('wfProvider').value = 'meta';
+  $('wfPhoneId').value = ''; $('wfChannel').value = ''; $('wfWatiBase').value = ''; $('wfSecretName').value = '';
+  $('wfPriority').value = String((WA_CFG.senders.length || 0) + 1); $('wfLimit').value = '0';
+  $('wfEnabled').checked = true; $('wfAlerts').checked = true; $('wfOtp').checked = true; $('wfErr').textContent = '';
+  syncWaProviderFields();
+}
+function renderWa() {
+  $('waMode').value = WA_CFG.routingMode === 'round_robin' ? 'round_robin' : 'failover';
+  const sorted = [...WA_CFG.senders].sort((a, b) => (Number(a.priority) || 100) - (Number(b.priority) || 100));
+  $('watb').innerHTML = sorted.map((s) => {
+    const uses = [s.useForAlerts !== false ? 'مرافقين' : '', s.useForOtp !== false ? 'OTP' : ''].filter(Boolean).join(' + ') || '—';
+    const limitTxt = s.dailyLimit > 0 ? `${WA_COUNTS[s.id] ?? '—'} / ${s.dailyLimit}` : 'بدون حد';
+    const provInfo = s.provider === 'wati' ? `Wati${s.channel ? ' • ' + s.channel : ''}` : `Meta • ${s.phoneId || '—'}`;
+    const tokTxt = s.tokenSecretName ? s.tokenSecretName : (s.provider === 'wati' ? 'WATI_TOKEN' : 'WHATSAPP_TOKEN');
+    return `<tr><td><b>${esc(s.priority ?? 1)}</b></td><td><b>${esc(s.label)}</b><div class="muted" dir="ltr">${esc(s.displayPhone || '—')}</div></td><td dir="ltr">${esc(provInfo)}</td><td dir="ltr"><span class="pill">${esc(tokTxt)}</span></td><td>${esc(uses)}</td><td>${esc(limitTxt)}</td><td>${s.enabled !== false ? '<span class="pill ok">مفعّل</span>' : '<span class="pill no">متوقف</span>'}</td>
+      <td class="row"><button class="sm ghost" data-act="wa-toggle" data-id="${esc(s.id)}">${s.enabled !== false ? 'إيقاف' : 'تفعيل'}</button><button class="sm ghost" data-act="wa-edit" data-id="${esc(s.id)}">تعديل</button><button class="sm" data-act="wa-pick-test" data-id="${esc(s.id)}">اختبار</button><button class="sm bad" data-act="wa-del" data-id="${esc(s.id)}">حذف</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="muted">لا توجد أرقام مضافة بعد — يعمل الـ Worker بالإعداد الافتراضي من متغيرات البيئة.</td></tr>';
+  const prevSel = $('wtSender').value;
+  $('wtSender').innerHTML = `<option value="">تلقائي (حسب التوزيع)</option>` + sorted.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}${s.displayPhone ? ' — ' + esc(s.displayPhone) : ''}</option>`).join('');
+  if ([...$('wtSender').options].some((o) => o.value === prevSel)) $('wtSender').value = prevSel;
+}
+async function saveWaConfig(msg = 'تم الحفظ في السحابة ✅') {
+  $('waMsg').textContent = 'جاري الحفظ...';
+  try {
+    const clean = { routingMode: $('waMode').value === 'round_robin' ? 'round_robin' : 'failover', senders: WA_CFG.senders, assignments: WA_CFG.assignments, updatedAt: new Date().toISOString() };
+    await setDoc(doc(db, 'settings', 'whatsappSenders'), clean);
+    WA_CFG = clean; $('waMsg').textContent = msg; $('bdgWa').textContent = WA_CFG.senders.filter((s) => s.enabled !== false).length;
+    renderWa(); renderSubs();
+  } catch (err) { $('waMsg').textContent = 'فشل الحفظ: ' + (err.code || err.message); }
+}
+
+function fmtRemainingAdmin(expiresAtMs) {
+  if (!expiresAtMs) return 'دائم';
+  const diff = expiresAtMs - Date.now();
+  if (diff <= 0) return 'منتهي';
+  const mins = Math.ceil(diff / 60000);
+  if (mins < 60) return `باقي ${mins} د`;
+  const hrs = Math.ceil(mins / 60);
+  if (hrs < 24) return `باقي ${hrs} س`;
+  return `باقي ${Math.ceil(hrs / 24)} يوم`;
+}
+
+function updateAnnPreview() {
+  const title = $('at').value.trim() || 'معاينة عنوان الإعلان';
+  const body = $('ab').value.trim() || 'هنا يظهر نص الإعلان كشريط علوي داخل تطبيق رفيقي';
+  const dur = $('adDur').value;
+  $('adCustomBox').classList.toggle('hide', dur !== 'custom');
+  $('apTitle').textContent = title;
+  $('apBody').textContent = body;
+  if (dur === '0') $('apBadge').textContent = '∞ دائم';
+  else if (dur === 'custom') $('apBadge').textContent = $('adCustom').value ? '⏱ حتى ' + fmtDateTime($('adCustom').value) : '⏱ اختر تاريخ الانتهاء';
+  else $('apBadge').textContent = `⏱ باقي ${dur >= 24 ? (Number(dur) / 24) + ' يوم' : dur + ' س'}`;
+}
+
+function renderAnn() {
+  $('atb').innerHTML = ANNS.map((a) => {
+    const expired = typeof a.expiresAtMs === 'number' && a.expiresAtMs > 0 && a.expiresAtMs <= Date.now();
+    const remTxt = fmtRemainingAdmin(a.expiresAtMs);
+    const statusHtml = a.active === false
+      ? '<span class="pill no">متوقف</span>'
+      : expired
+      ? '<span class="pill warn">منتهي تلقائياً</span>'
+      : '<span class="pill ok">ظاهر</span>';
+    return `<tr>
+      <td><b>${esc(a.title)}</b><div class="muted">${esc(a.body)}</div></td>
+      <td>${esc({all:'الجميع',patient:'المرضى',caregiver:'المرافقون'}[a.audience] || 'الجميع')}</td>
+      <td>${esc(fmtDateTime(a.createdAtMs))}</td>
+      <td><b>${esc(remTxt)}</b>${a.expiresAtMs ? `<div class="muted">${esc(fmtDateTime(a.expiresAtMs))}</div>` : ''}</td>
+      <td>${statusHtml}</td>
+      <td class="row">
+        <button class="sm ghost" data-act="ann-extend" data-id="${esc(a.id)}">+24س</button>
+        <button class="sm ghost" data-act="toggle" data-id="${esc(a.id)}" data-on="${a.active === false ? 1 : 0}">${a.active === false ? 'تفعيل' : 'إيقاف'}</button>
+        <button class="sm bad" data-act="ann-del" data-id="${esc(a.id)}">حذف</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="muted">لا توجد إعلانات</td></tr>';
+  updateAnnPreview();
+}
+function renderErrs() {
+  $('etb').innerHTML = ERRS.map((e) => `<tr><td>${esc(fmtDateTime(e.at))}</td><td><b>${esc(e.message)}</b><div class="muted" dir="ltr">${esc((e.stack || '').slice(0, 180))}</div></td><td>${esc(e.where)}</td><td dir="ltr">${esc(e.version)} ${esc(e.platform)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">لا توجد أخطاء مسجّلة ✅</td></tr>';
+}
+
+document.addEventListener('change', async (e) => {
+  const el = e.target;
+  if (el.dataset?.act === 'assign-wa') {
+    if (el.value) WA_CFG.assignments[el.dataset.uid] = el.value;
+    else delete WA_CFG.assignments[el.dataset.uid];
+    await saveWaConfig('تم تحديث رقم إرسال المرافق ✅');
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.parentElement?.id === 'tabs') {
+    const key = t.dataset.t;
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b === t));
+    Object.keys(PAGE_TITLES).forEach((k) => $('t-' + k).classList.toggle('hide', k !== key));
+    $('pageTitle').textContent = PAGE_TITLES[key] || '';
+    return;
+  }
+  if (t.parentElement?.id === 'pFilters') {
+    PATIENT_FILTER = t.dataset.f || 'all';
+    document.querySelectorAll('#pFilters button').forEach((b) => b.classList.toggle('on', b === t));
+    renderPatients();
+    return;
+  }
+  const act = t.dataset.act; if (!act) return;
+  try {
+    if (act === 'view-pat') openPatientModal(t.dataset.code);
+    else if (act === 'add') {
+      const uid = t.dataset.uid; const days = Number(t.dataset.days);
+      const uObj = USERS.find((x) => x.uid === uid) || {};
+      const plan = uObj.followUpPlan === 'smart' ? 'smart' : 'full';
+      const rawCpn = ($('subCoupon')?.value || '').trim().toUpperCase();
+      const cpnObj = rawCpn ? findCouponObj(rawCpn) : null;
+      const calc = calcSubPrice(plan, days, cpnObj);
+      const usedValidCpn = cpnObj && calc.cpnDisc > 0 ? cpnObj : null;
+      const cur = subUntil(uid); const base = Math.max(Date.now(), cur ? cur.getTime() : 0);
+      await setDoc(doc(db, 'subscriptions', uid), {
+        activeUntil: Timestamp.fromMillis(base + days * 86400000),
+        plan,
+        pricePaid: calc.total,
+        currency: PRICING.currency,
+        currencyLabel: PRICING.currencyLabel,
+        couponCode: usedValidCpn ? usedValidCpn.code : deleteField(),
+        warnedFor: deleteField(),
+        updatedAt: Timestamp.now(),
+      }, { merge: true });
+      if (usedValidCpn) {
+        await updateDoc(doc(db, 'coupons', usedValidCpn.code), { usedCount: increment(1) }).catch(() => {});
+      }
+      await load();
+    } else if (act === 'cancel') {
+      if (!confirm('إلغاء الاشتراك فوراً؟')) return;
+      await setDoc(doc(db, 'subscriptions', t.dataset.uid), { activeUntil: Timestamp.fromMillis(Date.now() - 1000), warnedFor: deleteField(), updatedAt: Timestamp.now() }, { merge: true });
+      await load();
+    } else if (act === 'cp-toggle') {
+      const c = COUPONS.find((x) => x.code === t.dataset.code);
+      if (c) { await updateDoc(doc(db, 'coupons', c.code), { active: c.active === false }); await load(); }
+    } else if (act === 'cp-del') {
+      if (!confirm(`حذف الكوبون ${t.dataset.code} نهائياً؟`)) return;
+      await deleteDoc(doc(db, 'coupons', t.dataset.code));
+      await load();
+    } else if (act === 'cp-edit') {
+      const c = COUPONS.find((x) => x.code === t.dataset.code); if (!c) return;
+      CPN_EDIT_CODE = c.code;
+      $('cpnFormTitle').textContent = `✏️ تعديل الكوبون ${c.code}`;
+      $('cpSave').textContent = 'حفظ التعديل';
+      $('cpCancel').classList.remove('hide');
+      $('cpCode').value = c.code; $('cpCode').disabled = true;
+      $('cpType').value = c.discountType === 'fixed' ? 'fixed' : 'percent';
+      $('cpVal').value = c.discountValue ?? 10;
+      $('cpPlan').value = c.plan || 'all';
+      $('cpMinM').value = String(c.minMonths || 1);
+      $('cpMax').value = String(c.maxUses || 0);
+      $('cpExp').value = c.expiresAtMs ? new Date(c.expiresAtMs).toISOString().slice(0, 10) : '';
+      $('cpNote').value = c.note || '';
+      $('cpActive').checked = c.active !== false;
+      $('cpnFormTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (act === 'toggle') {
+      await updateDoc(doc(db, 'announcements', t.dataset.id), { active: t.dataset.on === '1' });
+      await load();
+    } else if (act === 'ann-extend') {
+      const a = ANNS.find((x) => x.id === t.dataset.id);
+      if (a) {
+        const base = Math.max(Date.now(), a.expiresAtMs || 0);
+        await updateDoc(doc(db, 'announcements', a.id), { expiresAtMs: base + 24 * 3600000, active: true });
+        await load();
+      }
+    } else if (act === 'ann-del') {
+      if (!confirm('حذف هذا الإعلان نهائياً؟')) return;
+      await deleteDoc(doc(db, 'announcements', t.dataset.id));
+      await load();
+    } else if (act === 'wa-toggle') {
+      const s = WA_CFG.senders.find((x) => x.id === t.dataset.id);
+      if (s) { s.enabled = s.enabled === false; await saveWaConfig(); }
+    } else if (act === 'wa-del') {
+      if (!confirm('حذف رقم الإرسال هذا؟')) return;
+      WA_CFG.senders = WA_CFG.senders.filter((x) => x.id !== t.dataset.id);
+      Object.keys(WA_CFG.assignments).forEach((k) => { if (WA_CFG.assignments[k] === t.dataset.id) delete WA_CFG.assignments[k]; });
+      await saveWaConfig('تم حذف الرقم ✅');
+    } else if (act === 'wa-edit') {
+      const s = WA_CFG.senders.find((x) => x.id === t.dataset.id); if (!s) return;
+      WA_EDIT_ID = s.id; $('waFormTitle').textContent = '✏️ تعديل رقم الإرسال'; $('wfSubmit').textContent = 'حفظ التعديل';
+      $('wfCancel').classList.remove('hide'); $('wfLabel').value = s.label || ''; $('wfPhone').value = s.displayPhone || '';
+      $('wfProvider').value = s.provider === 'wati' ? 'wati' : 'meta'; $('wfPhoneId').value = s.phoneId || '';
+      $('wfChannel').value = s.channel || ''; $('wfWatiBase').value = s.watiBase || ''; $('wfSecretName').value = s.tokenSecretName || '';
+      $('wfPriority').value = String(s.priority ?? 1); $('wfLimit').value = String(s.dailyLimit ?? 0);
+      $('wfEnabled').checked = s.enabled !== false; $('wfAlerts').checked = s.useForAlerts !== false; $('wfOtp').checked = s.useForOtp !== false;
+      $('wfErr').textContent = ''; syncWaProviderFields(); $('waFormTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (act === 'wa-pick-test') {
+      $('wtSender').value = t.dataset.id; $('wtTo').focus();
+    }
+  } catch (err) { $('aerr').textContent = 'فشل التنفيذ: ' + (err.code || err.message); }
+});
+
+$('wfProvider').onchange = syncWaProviderFields;
+$('wfCancel').onclick = resetWaForm;
+$('waSave').onclick = () => saveWaConfig();
+$('wfSubmit').onclick = async () => {
+  $('wfErr').textContent = '';
+  const label = $('wfLabel').value.trim(), displayPhone = $('wfPhone').value.trim();
+  const provider = $('wfProvider').value === 'wati' ? 'wati' : 'meta';
+  const phoneId = $('wfPhoneId').value.trim(), channel = $('wfChannel').value.trim(), watiBase = $('wfWatiBase').value.trim();
+  const tokenSecretName = $('wfSecretName').value.trim();
+  const priority = Math.max(1, parseInt($('wfPriority').value || '1', 10));
+  const dailyLimit = Math.max(0, parseInt($('wfLimit').value || '0', 10));
+  if (!label) { $('wfErr').textContent = 'اكتب اسماً توضيحياً للرقم.'; return; }
+  if (provider === 'meta' && !phoneId) { $('wfErr').textContent = 'اكتب Phone Number ID من Meta.'; return; }
+  if (watiBase && !watiBase.startsWith('https://')) { $('wfErr').textContent = 'رابط Wati لازم يبدأ بـ https://'; return; }
+  if (tokenSecretName && !ALLOWED_TOKEN_NAME_RE.test(tokenSecretName)) { $('wfErr').textContent = 'اسم المتغير السري لازم يبدأ بـ WHATSAPP_TOKEN أو WATI_TOKEN.'; return; }
+  const obj = { id: WA_EDIT_ID || ('snd_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), label, displayPhone, provider, phoneId, channel, watiBase, tokenSecretName, priority, dailyLimit, enabled: $('wfEnabled').checked, useForAlerts: $('wfAlerts').checked, useForOtp: $('wfOtp').checked };
+  if (WA_EDIT_ID) WA_CFG.senders = WA_CFG.senders.map((x) => (x.id === WA_EDIT_ID ? obj : x));
+  else WA_CFG.senders.push(obj);
+  resetWaForm(); await saveWaConfig('تم حفظ الرقم في السحابة ✅');
+};
+
+async function waAdminFetch(path, payload) {
+  const tok = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+  const url = $('waWorker').value.trim().replace(/\/$/, '') + path;
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` }, body: JSON.stringify(payload) });
+  return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+}
+$('waStatsBtn').onclick = async () => {
+  $('waMsg').textContent = 'جاري جلب العدّاد...';
+  try {
+    const res = await waAdminFetch('/admin/whatsapp-stats', {});
+    if (!res.ok) { $('waMsg').textContent = res.data.message || `خطأ ${res.status}`; return; }
+    WA_COUNTS = res.data.counts || {}; $('waMsg').textContent = `تم تحديث عدّاد اليوم (${res.data.day})`; renderWa();
+  } catch { $('waMsg').textContent = 'تعذر الاتصال بالـ Worker.'; }
+};
+$('wtGo').onclick = async () => {
+  $('wtOut').textContent = 'جاري الإرسال...';
+  const toPhone = $('wtTo').value.trim();
+  if (!toPhone) { $('wtOut').textContent = 'اكتب الرقم المستلم بمفتاح الدولة مثل +2010...'; return; }
+  try {
+    const res = await waAdminFetch('/admin/whatsapp-test', { senderId: $('wtSender').value, toPhone, kind: $('wtKind').value });
+    $('wtOut').textContent = res.ok ? `✅ تم الإرسال بنجاح من: ${res.data.senderLabel || ''} (${res.data.displayPhone || ''})` : `❌ فشل: ${res.data.message || res.status}`;
+  } catch { $('wtOut').textContent = '❌ تعذر الاتصال بالـ Worker.'; }
+};
+$('cgo').onclick = async () => {
+  $('cout').textContent = '';
+  try {
+    const r = await fetch($('cw').value.replace(/\/$/, '') + '/admin/issue-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret: $('cs').value, phone: $('cp').value.trim(), purpose: $('cu').value }) });
+    const d = await r.json();
+    $('cout').textContent = d.code ? 'الكود: ' + d.code + ' (صالح ' + d.validMinutes + ' دقيقة)' : (d.message || 'فشل');
+  } catch { $('cout').textContent = 'تعذر الاتصال بالـ Worker'; }
+};
+$('q1').oninput = renderPatients;
+$('q2').oninput = renderSubs;
+$('subCoupon').oninput = updateSubCouponHint;
+$('qMeds').oninput = renderMeds;
+['prCurrency', 'prFull', 'prSmart', 'prQDisc', 'prYDisc'].forEach((id) => { $(id).oninput = renderPricingPreview; $(id).onchange = renderPricingPreview; });
+$('prSave').onclick = async () => {
+  $('prMsg').textContent = 'جاري الحفظ...';
+  const [currency, currencyLabel] = ($('prCurrency').value || 'EGP|ج.م').split('|');
+  const payload = {
+    currency,
+    currencyLabel,
+    fullMonthlyPrice: Math.max(0, Number($('prFull').value) || 0),
+    smartMonthlyPrice: Math.max(0, Number($('prSmart').value) || 0),
+    quarterlyDiscountPct: Math.min(90, Math.max(0, Number($('prQDisc').value) || 0)),
+    yearlyDiscountPct: Math.min(90, Math.max(0, Number($('prYDisc').value) || 0)),
+    supportWhatsApp: $('prWa').value.replace(/\D/g, ''),
+    promoBannerText: $('prPromo').value.trim(),
+    updatedAt: new Date().toISOString(),
+  };
+  try {
+    await setDoc(doc(db, 'settings', 'pricing'), payload);
+    PRICING = payload;
+    $('prMsg').textContent = 'تم حفظ الأسعار وتحديث التطبيق ✅';
+    render();
+  } catch (err) { $('prMsg').textContent = 'فشل الحفظ: ' + (err.code || err.message); }
+};
+$('cpCancel').onclick = resetCouponForm;
+$('cpSave').onclick = async () => {
+  $('cpMsg').textContent = '';
+  const code = (CPN_EDIT_CODE || $('cpCode').value).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const discountType = $('cpType').value === 'fixed' ? 'fixed' : 'percent';
+  const discountValue = Number($('cpVal').value) || 0;
+  if (!code || code.length < 3) { $('cpMsg').textContent = 'اكتب كود كوبون من 3 أحرف إنجليزية/أرقام على الأقل.'; return; }
+  if (discountValue <= 0 || (discountType === 'percent' && discountValue > 100)) { $('cpMsg').textContent = 'قيمة الخصم غير صحيحة.'; return; }
+  const expStr = $('cpExp').value;
+  const expiresAtMs = expStr ? new Date(expStr + 'T23:59:59').getTime() : null;
+  const existing = COUPONS.find((x) => x.code === code);
+  const obj = {
+    code,
+    discountType,
+    discountValue,
+    plan: $('cpPlan').value || 'all',
+    minMonths: Number($('cpMinM').value) || 1,
+    maxUses: Math.max(0, parseInt($('cpMax').value || '0', 10)),
+    usedCount: existing ? (existing.usedCount || 0) : 0,
+    expiresAtMs,
+    active: $('cpActive').checked,
+    note: $('cpNote').value.trim(),
+    createdAtMs: existing ? (existing.createdAtMs || Date.now()) : Date.now(),
+  };
+  try {
+    await setDoc(doc(db, 'coupons', code), obj, { merge: true });
+    resetCouponForm();
+    $('cpMsg').textContent = 'تم حفظ الكوبون ✅';
+    await load();
+  } catch (err) { $('cpMsg').textContent = 'فشل حفظ الكوبون: ' + (err.code || err.message); }
+};
+['at', 'ab', 'adDur', 'adCustom'].forEach((id) => { $(id).oninput = updateAnnPreview; $(id).onchange = updateAnnPreview; });
+$('asend').onclick = async () => {
+  const title = $('at').value.trim(), body = $('ab').value.trim();
+  if (!title || !body) { $('annMsg').textContent = 'اكتب العنوان والنص.'; return; }
+  const durVal = $('adDur').value;
+  const now = Date.now();
+  let expiresAtMs = null;
+  let durationHours = null;
+  if (durVal === 'custom') {
+    if (!$('adCustom').value) { $('annMsg').textContent = 'اختر تاريخ ووقت انتهاء الإعلان.'; return; }
+    expiresAtMs = new Date($('adCustom').value).getTime();
+    if (!Number.isFinite(expiresAtMs) || expiresAtMs <= now) { $('annMsg').textContent = 'وقت الانتهاء يجب أن يكون في المستقبل.'; return; }
+    durationHours = Math.max(1, Math.round((expiresAtMs - now) / 3600000));
+  } else if (durVal !== '0') {
+    durationHours = Number(durVal) || 24;
+    expiresAtMs = now + durationHours * 3600000;
+  }
+  try {
+    await addDoc(collection(db, 'announcements'), {
+      title, body, audience: $('aa').value, active: true,
+      createdAtMs: now, createdAt: new Date(now).toISOString(),
+      expiresAtMs, durationHours,
+    });
+    $('at').value = ''; $('ab').value = ''; $('adCustom').value = ''; $('annMsg').textContent = 'تم نشر الشريط الإعلاني ✅'; $('aerr').textContent = '';
+    await load();
+  } catch (err) { $('annMsg').textContent = 'فشل النشر: ' + (err.code || err.message); }
+};
+syncWaProviderFields();
+updateAnnPreview();
+</script>
+</body>
+</html>
