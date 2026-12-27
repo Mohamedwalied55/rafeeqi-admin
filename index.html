@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة إدارة رفيقي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4f8f6;--card:#fff;--ink:#12211d;--muted:#5b6f69;--line:#dbe6e1;--brand:#0f9d8a;--brand2:#0b7a6b;--warn:#e08a00;--bad:#d64545;--ok:#1f9d55}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1715;--card:#14231f;--ink:#e8f2ee;--muted:#9bb2aa;--line:#24403a}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:18px}
+  main{max-width:1150px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--brand)}
+  .stat span{color:var(--muted);font-size:13px}
+  input,select,textarea,button{font-family:inherit;font-size:14px;border-radius:12px;border:1px solid var(--line);padding:10px 12px;background:var(--card);color:var(--ink)}
+  button{cursor:pointer;background:var(--brand);color:#fff;border:0;font-weight:700}
+  button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  button.bad{background:var(--bad)}
+  button.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{color:var(--muted);font-weight:600;white-space:nowrap}
+  .wrap{overflow-x:auto}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--line)}
+  .ok{background:#d7f2e3;color:#0b6b36}.no{background:#fde2e2;color:#9a2a2a}.warn{background:#ffefcf;color:#8a5a00}
+  .bar{height:14px;background:var(--brand);border-radius:7px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--muted);font-size:13px}
+  .hide{display:none!important}
+  #login{max-width:380px;margin:60px auto}
+  #login input{width:100%;margin-bottom:10px}
+  .err{color:var(--bad);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🩺 لوحة إدارة رفيقي</h1>
+  <div class="row"><span id="who" class="muted" style="color:#d9fff7"></span><button id="out" class="ghost hide" style="color:#fff;border-color:#fff">خروج</button></div>
+</header>
+
+<main>
+  <section id="login" class="card">
+    <h2 style="margin-top:0">تسجيل دخول الإدارة</h2>
+    <input id="u" placeholder="رقم الهاتف بمفتاح الدولة (مثال 201012345678) أو بريد إلكتروني" dir="ltr">
+    <input id="p" type="password" placeholder="كلمة السر" dir="ltr">
+    <button id="go" style="width:100%">دخول</button>
+    <p id="lerr" class="err"></p>
+    <p class="muted">الحساب لازم يكون له مستند في Firestore: <code>admins/{UID}</code>.</p>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="tabs" id="tabs">
+      <button data-t="overview" class="on">نظرة عامة</button>
+      <button data-t="patients">المرضى والمرافقون</button>
+      <button data-t="meds">إحصائيات الأدوية</button>
+      <button data-t="subs">الاشتراكات</button>
+      <button data-t="wa">أرقام الواتساب</button>
+      <button data-t="ann">الإعلانات</button>
+      <button data-t="codes">كود يدوي</button>
+      <button data-t="errs">أخطاء التطبيق</button>
+    </div>
+    <p id="aerr" class="err"></p>
+
+    <div id="t-overview">
+      <div class="grid" id="stats"></div>
+    </div>
+
+    <div id="t-patients" class="hide">
+      <div class="card">
+        <input id="q1" placeholder="بحث بالاسم أو الرقم..." style="width:100%;margin-bottom:10px">
+        <div class="wrap"><table><thead><tr><th>المريض</th><th>الهاتف</th><th>عدد المرافقين</th><th>المرافقون</th><th>عدد الأدوية</th><th>الأدوية</th><th>مرافقون مشتركون</th></tr></thead><tbody id="ptb"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="t-meds" class="hide">
+      <div class="card"><h3 style="margin-top:0">الأدوية الأكثر استخداماً (عدد المرضى لكل دواء)</h3><div id="medchart"></div></div>
+    </div>
+
+    <div id="t-subs" class="hide">
+      <div class="card">
+        <p class="muted">الاشتراك والخطة يخصّان حساب المرافق: يفعّل رسائل واتساب التلقائية عن كل مرضاه، وهو شرط انضمامه كمرافق ثالث فأكثر لمريض. قبل انتهائه بـ 3 أيام يصل المرافق تنبيه تلقائي (عبر الـ Worker). يمكنك أيضاً تحديد رقم واتساب مخصّص لكل مرافق من عمود «رقم الإرسال».</p>
+        <input id="q2" placeholder="بحث بالاسم أو الرقم..." style="width:100%;margin-bottom:10px">
+        <div class="wrap"><table><thead><tr><th>المرافق</th><th>الهاتف</th><th>الخطة</th><th>رقم الإرسال</th><th>الحالة</th><th>ينتهي</th><th>إجراء</th></tr></thead><tbody id="stb"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="t-wa" class="hide">
+      <div class="card" style="border-color:var(--brand);background:rgba(15,157,138,.06)">
+        <h3 style="margin-top:0">📱 إدارة أرقام إرسال واتساب (رقم واحد أو أكثر)</h3>
+        <p class="muted" style="margin:0;line-height:1.8">
+          • كل رقم يجب أن يكون موثّقاً رسمياً في <b>Meta WhatsApp Cloud API</b> (له <code>Phone Number ID</code>) أو قناة معتمدة في <b>Wati</b>.<br>
+          • <b>الأمان:</b> لا تُكتب مفاتيح API (Tokens) هنا أبداً. لو الأرقام على نفس حساب Meta أو Wati اترك خانة «اسم المتغير السري» فاضية (يُستخدم <code>WHATSAPP_TOKEN</code> أو <code>WATI_TOKEN</code> الافتراضي). ولو رقم له توكن مختلف أضفه كـ Secret في Cloudflare باسم مثل <code>WHATSAPP_TOKEN_2</code> أو <code>WATI_TOKEN_2</code> واكتب اسمه فقط هنا.<br>
+          • لو لم تضف أي رقم هنا (أو عطّلتها كلها)، يستخدم الـ Worker الإعداد الافتراضي من متغيرات البيئة تلقائياً.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <div style="flex:1;min-width:220px">
+            <label class="muted" style="display:block;margin-bottom:4px">طريقة توزيع الإرسال بين الأرقام</label>
+            <select id="waMode" style="width:100%">
+              <option value="failover">احتياطي بالترتيب (الأول ثم الثاني لو فشل أو وصل حده)</option>
+              <option value="round_robin">توزيع بالتناوب (تقليل الضغط على كل رقم + تحويل تلقائي عند الفشل)</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:220px">
+            <label class="muted" style="display:block;margin-bottom:4px">رابط الـ Worker (للاختبار وعدّاد اليوم)</label>
+            <input id="waWorker" dir="ltr" style="width:100%" value="https://rafeeqi-otp.waliedm154.workers.dev">
+          </div>
+        </div>
+        <div class="row">
+          <button id="waSave">💾 حفظ إعدادات الأرقام</button>
+          <button id="waStatsBtn" class="ghost">🔄 تحديث عدّاد اليوم</button>
+          <span id="waMsg" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0" id="waFormTitle">➕ إضافة رقم إرسال جديد</h3>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:10px">
+          <div><label class="muted">اسم توضيحي *</label><input id="wfLabel" placeholder="مثال: الرقم الرئيسي" style="width:100%"></div>
+          <div><label class="muted">رقم الواتساب المعروض *</label><input id="wfPhone" dir="ltr" placeholder="+201012345678" style="width:100%"></div>
+          <div><label class="muted">المزوّد</label><select id="wfProvider" style="width:100%"><option value="meta">Meta WhatsApp Cloud API</option><option value="wati">Wati V3</option></select></div>
+          <div id="wfMetaBox"><label class="muted">Phone Number ID (من Meta) *</label><input id="wfPhoneId" dir="ltr" placeholder="123456789012345" style="width:100%"></div>
+          <div id="wfWatiChBox" class="hide"><label class="muted">قناة Wati (اختياري)</label><input id="wfChannel" dir="ltr" placeholder="201012345678" style="width:100%"></div>
+          <div id="wfWatiBaseBox" class="hide"><label class="muted">رابط Wati (اختياري https)</label><input id="wfWatiBase" dir="ltr" placeholder="https://live-mt-server.wati.io" style="width:100%"></div>
+          <div><label class="muted">اسم Secret في Cloudflare (اختياري)</label><input id="wfSecretName" dir="ltr" placeholder="WHATSAPP_TOKEN_2" style="width:100%"></div>
+          <div><label class="muted">الأولوية (1 = الأعلى)</label><input id="wfPriority" type="number" min="1" max="999" value="1" style="width:100%"></div>
+          <div><label class="muted">حد يومي (0 = بدون حد)</label><input id="wfLimit" type="number" min="0" value="0" style="width:100%"></div>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="wfEnabled" checked> مفعّل</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="wfAlerts" checked> رسائل المرافقين</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="wfOtp" checked> أكواد التحقق OTP</label>
+        </div>
+        <div class="row">
+          <button id="wfSubmit">إضافة الرقم</button>
+          <button id="wfCancel" class="ghost hide">إلغاء التعديل</button>
+          <span id="wfErr" class="err"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">الأرقام المسجّلة</h3>
+        <div class="wrap"><table><thead><tr><th>الأولوية</th><th>الاسم / الرقم</th><th>المزوّد / المعرّف</th><th>التوكن</th><th>الاستخدام</th><th>إرسال اليوم / الحد</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="watb"></tbody></table></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">🧪 اختبار إرسال رسالة</h3>
+        <p class="muted">يُرسل مباشرة عبر الـ Worker من الرقم المختار (احفظ التغييرات أولاً لو أضفت أو عدّلت رقماً).</p>
+        <div class="row">
+          <select id="wtSender" style="min-width:190px"></select>
+          <select id="wtKind"><option value="alert">قالب تنبيه مرافق</option><option value="otp">قالب OTP</option></select>
+          <input id="wtTo" dir="ltr" placeholder="الرقم المستلم مثل +201012345678" style="flex:1;min-width:210px">
+          <button id="wtGo">إرسال اختبار</button>
+        </div>
+        <p id="wtOut" class="muted" style="margin-bottom:0"></p>
+      </div>
+    </div>
+
+    <div id="t-ann" class="hide">
+      <div class="card">
+        <h3 style="margin-top:0">إعلان جديد داخل التطبيق</h3>
+        <input id="at" placeholder="العنوان" style="width:100%;margin-bottom:8px">
+        <textarea id="ab" placeholder="نص الإعلان" rows="3" style="width:100%;margin-bottom:8px"></textarea>
+        <div class="row"><select id="aa"><option value="all">للجميع</option><option value="patient">للمرضى فقط</option><option value="caregiver">للمرافقين فقط</option></select><button id="asend">نشر</button></div>
+      </div>
+      <div class="card"><h3 style="margin-top:0">الإعلانات السابقة</h3><div class="wrap"><table><thead><tr><th>العنوان</th><th>الجمهور</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="atb"></tbody></table></div></div>
+    </div>
+
+    <div id="t-codes" class="hide">
+      <div class="card">
+        <h3 style="margin-top:0">كود تحقق يدوي (قناة احتياطية لو تعطل الواتساب)</h3>
+        <p class="muted">يصدر كوداً صالحاً 30 دقيقة لرقم معيّن؛ أرسله للمستخدم بأي وسيلة (اتصال/رسالة شخصية) فيكمل التسجيل أو استعادة كلمة السر داخل التطبيق.</p>
+        <div class="row" style="margin-bottom:8px">
+          <input id="cw" placeholder="رابط الـ Worker" dir="ltr" style="flex:1;min-width:230px" value="https://rafeeqi-otp.waliedm154.workers.dev">
+          <input id="cs" type="password" placeholder="ADMIN_SECRET (لا يُحفظ)" dir="ltr" style="flex:1;min-width:200px">
+        </div>
+        <div class="row">
+          <input id="cp" placeholder="الرقم بمفتاح الدولة مثل +201012345678" dir="ltr" style="flex:1;min-width:230px">
+          <select id="cu"><option value="register">تسجيل حساب جديد</option><option value="reset">استعادة كلمة سر</option></select>
+          <button id="cgo">إصدار الكود</button>
+        </div>
+        <p id="cout" style="font-size:22px;font-weight:700;direction:ltr"></p>
+      </div>
+    </div>
+
+    <div id="t-errs" class="hide">
+      <div class="card"><h3 style="margin-top:0">آخر أخطاء التطبيق</h3>
+        <div class="wrap"><table><thead><tr><th>الوقت</th><th>الرسالة</th><th>المكان</th><th>الإصدار / الجهاز</th></tr></thead><tbody id="etb"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, limit, getDocs, doc, getDoc, setDoc, addDoc, updateDoc, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: 'AIzaSyCqzP7UgtCL2rP-FxLTiK28Qc71DUdi1No',
+  authDomain: 'rafeeqi-c8c57.firebaseapp.com',
+  projectId: 'rafeeqi-c8c57',
+  storageBucket: 'rafeeqi-c8c57.firebasestorage.app',
+  messagingSenderId: '695756136896',
+  appId: '1:695756136896:web:84cc96500f3a6280af2825',
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('ar-EG') : '—');
+
+let USERS = [], PATIENTS = [], SUBS = {}, ANNS = [], ERRS = [];
+let WA_CFG = { routingMode: 'failover', senders: [], assignments: {} };
+let WA_COUNTS = {};
+let WA_EDIT_ID = null;
+const ALLOWED_TOKEN_NAME_RE = /^(?:WHATSAPP_TOKEN|WATI_TOKEN)(?:_[A-Z0-9]+)*$/;
+
+$('go').onclick = async () => {
+  $('lerr').textContent = '';
+  let id = $('u').value.trim();
+  if (!id.includes('@')) id = id.replace(/\D/g, '') + '@phone.rafeeqi.app';
+  try { await signInWithEmailAndPassword(auth, id, $('p').value); }
+  catch (e) { $('lerr').textContent = 'بيانات الدخول غير صحيحة.'; }
+};
+$('out').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { $('login').classList.remove('hide'); $('app').classList.add('hide'); $('out').classList.add('hide'); $('who').textContent = ''; return; }
+  const a = await getDoc(doc(db, 'admins', user.uid)).catch(() => null);
+  if (!a || !a.exists()) { $('lerr').textContent = 'هذا الحساب ليس مسؤولاً.'; await signOut(auth); return; }
+  $('login').classList.add('hide'); $('app').classList.remove('hide'); $('out').classList.remove('hide');
+  $('who').textContent = user.email;
+  await load();
+});
+
+async function load() {
+  $('aerr').textContent = 'جاري التحميل...';
+  try {
+    const PAGE_LIMIT = 500;
+    const [u, p, s, an] = await Promise.all([
+      getDocs(query(collection(db, 'users'), limit(PAGE_LIMIT))),
+      getDocs(query(collection(db, 'patients'), limit(PAGE_LIMIT))),
+      getDocs(query(collection(db, 'subscriptions'), limit(PAGE_LIMIT))),
+      getDocs(query(collection(db, 'announcements'), limit(100))),
+    ]);
+    USERS = u.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    PATIENTS = p.docs.map((d) => ({ code: d.id, ...d.data() }));
+    SUBS = {}; s.docs.forEach((d) => { SUBS[d.id] = d.data(); });
+    try { const er = await getDocs(query(collection(db, 'clientErrors'), limit(150))); ERRS = er.docs.map((d) => d.data()).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 100); } catch (e) { ERRS = []; }
+    try {
+      const ws = await getDoc(doc(db, 'settings', 'whatsappSenders'));
+      const d = ws.exists() ? ws.data() : {};
+      WA_CFG = {
+        routingMode: d.routingMode === 'round_robin' ? 'round_robin' : 'failover',
+        senders: Array.isArray(d.senders) ? d.senders : [],
+        assignments: d.assignments && typeof d.assignments === 'object' ? d.assignments : {},
+      };
+    } catch (e) {
+      WA_CFG = { routingMode: 'failover', senders: [], assignments: {} };
+    }
+    ANNS = an.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    const capped = u.size === PAGE_LIMIT || p.size === PAGE_LIMIT || s.size === PAGE_LIMIT;
+    $('aerr').textContent = capped ? `ملاحظة: تم جلب أول ${PAGE_LIMIT} سجل فقط للحفاظ على حصة القراءة.` : '';
+    render();
+  } catch (e) {
+    $('aerr').textContent = 'تعذر تحميل البيانات (' + (e.code || e.message) + '). انشر قواعد Firestore الأخيرة وتأكد من مستند admins.';
+  }
+}
+
+const byUid = () => Object.fromEntries(USERS.map((u) => [u.uid, u]));
+const realMeds = (p) => (p.state?.medications || []).filter((m) => m && m.active !== false && !m.isExample && !String(m.id || '').startsWith('med_sample_'));
+const subUntil = (uid) => { const t = SUBS[uid]?.activeUntil; return t?.toDate ? t.toDate() : null; };
+const subActive = (uid) => { const d = subUntil(uid); return d && d.getTime() > Date.now(); };
+
+function render() {
+  const U = byUid();
+  const patients = USERS.filter((u) => u.role === 'patient');
+  const caregivers = USERS.filter((u) => u.role === 'caregiver');
+  const linked = PATIENTS.reduce((n, p) => n + (p.caregiverUids || []).length, 0);
+  const subs = Object.keys(SUBS).filter(subActive).length;
+  const allMeds = PATIENTS.reduce((n, p) => n + realMeds(p).length, 0);
+  $('stats').innerHTML = [
+    ['إجمالي المستخدمين', USERS.length], ['المرضى', patients.length], ['المرافقون', caregivers.length],
+    ['روابط مريض↔مرافق', linked], ['إجمالي الأدوية المسجلة', allMeds], ['اشتراكات فعّالة', subs],
+  ].map(([l, n]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+
+  renderPatients(); renderMeds(); renderSubs(); renderWa(); renderAnn(); renderErrs();
+}
+
+const fmtDateTime = (d) => {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return isNaN(dt.getTime()) ? String(d) : dt.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+};
+
+function renderErrs() {
+  $('etb').innerHTML = ERRS.map((e) => `<tr><td>${esc(fmtDateTime(e.at))}</td><td>${esc(e.message)}<div class="muted">${esc((e.stack || '').slice(0, 160))}</div></td><td>${esc(e.where)}</td><td>${esc(e.version)} ${esc(e.platform)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">لا أخطاء مسجّلة</td></tr>';
+}
+
+function renderPatients() {
+  const U = byUid(); const q = $('q1').value.trim().toLowerCase();
+  const rows = PATIENTS.map((p) => {
+    const owner = U[p.patientUid] || {};
+    const cgs = (p.caregiverUids || []).map((id) => U[id]?.displayName || id.slice(0, 6));
+    const meds = realMeds(p).map((m) => m.name);
+    return { name: p.patientName || owner.displayName || '—', phone: owner.phone ? `${owner.countryCode || ''} ${owner.phone}` : '—', cgs, meds, subCount: (p.caregiverUids || []).filter(subActive).length };
+  }).filter((r) => !q || (r.name + r.phone).toLowerCase().includes(q));
+  $('ptb').innerHTML = rows.map((r) => `<tr>
+    <td><b>${esc(r.name)}</b></td><td dir="ltr">${esc(r.phone)}</td>
+    <td>${r.cgs.length}</td><td>${r.cgs.map((c) => `<span class="pill">${esc(c)}</span>`).join(' ') || '—'}</td>
+    <td>${r.meds.length}</td><td>${r.meds.map((m) => `<span class="pill">${esc(m)}</span>`).join(' ') || '—'}</td>
+    <td>${r.subCount ? `<span class="pill ok">${r.subCount}</span>` : '<span class="pill">0</span>'}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">لا توجد بيانات</td></tr>';
+}
+
+function renderMeds() {
+  const count = {};
+  PATIENTS.forEach((p) => { const seen = new Set(); realMeds(p).forEach((m) => { const k = String(m.name || '').trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); count[k] = (count[k] || 0) + 1; } }); });
+  const list = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 25);
+  const max = list[0]?.[1] || 1;
+  $('medchart').innerHTML = list.map(([n, c]) => `<div class="row" style="margin-bottom:6px"><div style="width:170px;overflow:hidden;text-overflow:ellipsis">${esc(n)}</div><div style="flex:1"><div class="bar" style="width:${Math.max(4, (c / max) * 100)}%"></div></div><b>${c}</b></div>`).join('') || '<p class="muted">لا توجد أدوية بعد</p>';
+}
+
+function renderSubs() {
+  const U = byUid(); const q = $('q2').value.trim().toLowerCase();
+  const rows = USERS.filter((u) => u.role === 'caregiver').filter((u) => !q || ((u.displayName || '') + (u.phone || '')).toLowerCase().includes(q));
+  const senderOptions = (selected) =>
+    `<option value="">تلقائي (حسب التوزيع)</option>` +
+    WA_CFG.senders.map((s) => `<option value="${esc(s.id)}" ${s.id === selected ? 'selected' : ''}>${esc(s.label)}${s.displayPhone ? ' — ' + esc(s.displayPhone) : ''}${s.enabled === false ? ' (متوقف)' : ''}</option>`).join('');
+  $('stb').innerHTML = rows.map((u) => {
+    const d = subUntil(u.uid); const act = subActive(u.uid);
+    const assigned = WA_CFG.assignments[u.uid] || '';
+    return `<tr><td><b>${esc(u.displayName)}</b></td><td dir="ltr">${esc((u.countryCode || '') + ' ' + (u.phone || ''))}</td>
+      <td>${u.followUpPlan === 'smart' ? 'ذكية' : 'كاملة'}</td>
+      <td><select data-act="assign-wa" data-uid="${esc(u.uid)}" style="padding:5px 8px;font-size:12px;max-width:190px">${senderOptions(assigned)}</select></td>
+      <td>${act ? '<span class="pill ok">فعّال</span>' : d ? '<span class="pill no">منتهي</span>' : '<span class="pill">مجاني</span>'}</td>
+      <td>${fmtDate(d)}</td>
+      <td class="row"><button class="sm" data-act="add" data-uid="${esc(u.uid)}" data-days="30">+30 يوم</button><button class="sm ghost" data-act="add" data-uid="${esc(u.uid)}" data-days="90">+90</button><button class="sm ghost" data-act="add" data-uid="${esc(u.uid)}" data-days="365">+سنة</button>${d ? `<button class="sm bad" data-act="cancel" data-uid="${esc(u.uid)}">إلغاء</button>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">لا يوجد مرافقون</td></tr>';
+}
+
+function syncWaProviderFields() {
+  const isWati = $('wfProvider').value === 'wati';
+  $('wfMetaBox').classList.toggle('hide', isWati);
+  $('wfWatiChBox').classList.toggle('hide', !isWati);
+  $('wfWatiBaseBox').classList.toggle('hide', !isWati);
+}
+
+function resetWaForm() {
+  WA_EDIT_ID = null;
+  $('waFormTitle').textContent = '➕ إضافة رقم إرسال جديد';
+  $('wfSubmit').textContent = 'إضافة الرقم';
+  $('wfCancel').classList.add('hide');
+  $('wfLabel').value = '';
+  $('wfPhone').value = '';
+  $('wfProvider').value = 'meta';
+  $('wfPhoneId').value = '';
+  $('wfChannel').value = '';
+  $('wfWatiBase').value = '';
+  $('wfSecretName').value = '';
+  $('wfPriority').value = String((WA_CFG.senders.length || 0) + 1);
+  $('wfLimit').value = '0';
+  $('wfEnabled').checked = true;
+  $('wfAlerts').checked = true;
+  $('wfOtp').checked = true;
+  $('wfErr').textContent = '';
+  syncWaProviderFields();
+}
+
+function renderWa() {
+  $('waMode').value = WA_CFG.routingMode === 'round_robin' ? 'round_robin' : 'failover';
+  const sorted = [...WA_CFG.senders].sort((a, b) => (Number(a.priority) || 100) - (Number(b.priority) || 100));
+  $('watb').innerHTML = sorted.map((s) => {
+    const uses = [s.useForAlerts !== false ? 'مرافقين' : '', s.useForOtp !== false ? 'OTP' : ''].filter(Boolean).join(' + ') || '—';
+    const cnt = WA_COUNTS[s.id];
+    const limitTxt = s.dailyLimit > 0 ? `${cnt ?? '—'} / ${s.dailyLimit}` : 'بدون حد';
+    const provInfo = s.provider === 'wati' ? `Wati${s.channel ? ' • ' + s.channel : ''}` : `Meta • ${s.phoneId || '—'}`;
+    const tokTxt = s.tokenSecretName ? s.tokenSecretName : (s.provider === 'wati' ? 'WATI_TOKEN' : 'WHATSAPP_TOKEN');
+    return `<tr>
+      <td><b>${esc(s.priority ?? 1)}</b></td>
+      <td><b>${esc(s.label)}</b><div class="muted" dir="ltr">${esc(s.displayPhone || '—')}</div></td>
+      <td dir="ltr">${esc(provInfo)}</td>
+      <td dir="ltr"><span class="pill">${esc(tokTxt)}</span></td>
+      <td>${esc(uses)}</td>
+      <td>${esc(limitTxt)}</td>
+      <td>${s.enabled !== false ? '<span class="pill ok">مفعّل</span>' : '<span class="pill no">متوقف</span>'}</td>
+      <td class="row">
+        <button class="sm ghost" data-act="wa-toggle" data-id="${esc(s.id)}">${s.enabled !== false ? 'إيقاف' : 'تفعيل'}</button>
+        <button class="sm ghost" data-act="wa-edit" data-id="${esc(s.id)}">تعديل</button>
+        <button class="sm" data-act="wa-pick-test" data-id="${esc(s.id)}">اختبار</button>
+        <button class="sm bad" data-act="wa-del" data-id="${esc(s.id)}">حذف</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" class="muted">لا توجد أرقام مضافة بعد — يعمل الـ Worker بالإعداد الافتراضي من متغيرات البيئة.</td></tr>';
+
+  const prevSel = $('wtSender').value;
+  $('wtSender').innerHTML = `<option value="">تلقائي (حسب التوزيع)</option>` + sorted.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}${s.displayPhone ? ' — ' + esc(s.displayPhone) : ''}</option>`).join('');
+  if ([...$('wtSender').options].some((o) => o.value === prevSel)) $('wtSender').value = prevSel;
+}
+
+async function saveWaConfig(msg = 'تم الحفظ في السحابة ✅') {
+  $('waMsg').textContent = 'جاري الحفظ...';
+  try {
+    const clean = {
+      routingMode: $('waMode').value === 'round_robin' ? 'round_robin' : 'failover',
+      senders: WA_CFG.senders,
+      assignments: WA_CFG.assignments,
+      updatedAt: new Date().toISOString(),
+    };
+    await setDoc(doc(db, 'settings', 'whatsappSenders'), clean);
+    WA_CFG = clean;
+    $('waMsg').textContent = msg;
+    renderWa();
+    renderSubs();
+  } catch (err) {
+    $('waMsg').textContent = 'فشل الحفظ: ' + (err.code || err.message);
+  }
+}
+
+function renderAnn() {
+  $('atb').innerHTML = ANNS.map((a) => `<tr><td><b>${esc(a.title)}</b><div class="muted">${esc(a.body)}</div></td><td>${esc({all:'الجميع',patient:'المرضى',caregiver:'المرافقون'}[a.audience] || 'الجميع')}</td><td>${fmtDate(a.createdAtMs)}</td><td>${a.active === false ? '<span class="pill no">متوقف</span>' : '<span class="pill ok">ظاهر</span>'}</td><td><button class="sm ghost" data-act="toggle" data-id="${esc(a.id)}" data-on="${a.active === false ? 1 : 0}">${a.active === false ? 'تفعيل' : 'إيقاف'}</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">لا توجد إعلانات</td></tr>';
+}
+
+document.addEventListener('change', async (e) => {
+  const el = e.target;
+  if (el.dataset?.act === 'assign-wa') {
+    const uid = el.dataset.uid;
+    const sid = el.value;
+    if (sid) WA_CFG.assignments[uid] = sid;
+    else delete WA_CFG.assignments[uid];
+    await saveWaConfig('تم تحديث رقم إرسال المرافق ✅');
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.parentElement?.id === 'tabs') {
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b === t));
+    ['overview','patients','meds','subs','wa','ann','codes','errs'].forEach((k) => $('t-' + k).classList.toggle('hide', k !== t.dataset.t));
+    return;
+  }
+  const act = t.dataset.act; if (!act) return;
+  try {
+    if (act === 'add') {
+      const uid = t.dataset.uid; const days = Number(t.dataset.days);
+      const cur = subUntil(uid); const base = Math.max(Date.now(), cur ? cur.getTime() : 0);
+      await setDoc(doc(db, 'subscriptions', uid), { activeUntil: Timestamp.fromMillis(base + days * 86400000), warnedFor: deleteField(), updatedAt: Timestamp.now() }, { merge: true });
+      await load();
+    } else if (act === 'cancel') {
+      if (!confirm('إلغاء الاشتراك فوراً؟')) return;
+      await setDoc(doc(db, 'subscriptions', t.dataset.uid), { activeUntil: Timestamp.fromMillis(Date.now() - 1000), warnedFor: deleteField(), updatedAt: Timestamp.now() }, { merge: true });
+      await load();
+    } else if (act === 'toggle') {
+      await updateDoc(doc(db, 'announcements', t.dataset.id), { active: t.dataset.on === '1' });
+      await load();
+    } else if (act === 'wa-toggle') {
+      const s = WA_CFG.senders.find((x) => x.id === t.dataset.id);
+      if (s) { s.enabled = s.enabled === false; await saveWaConfig(); }
+    } else if (act === 'wa-del') {
+      if (!confirm('حذف رقم الإرسال هذا؟')) return;
+      WA_CFG.senders = WA_CFG.senders.filter((x) => x.id !== t.dataset.id);
+      Object.keys(WA_CFG.assignments).forEach((k) => { if (WA_CFG.assignments[k] === t.dataset.id) delete WA_CFG.assignments[k]; });
+      await saveWaConfig('تم حذف الرقم ✅');
+    } else if (act === 'wa-edit') {
+      const s = WA_CFG.senders.find((x) => x.id === t.dataset.id);
+      if (!s) return;
+      WA_EDIT_ID = s.id;
+      $('waFormTitle').textContent = '✏️ تعديل رقم الإرسال';
+      $('wfSubmit').textContent = 'حفظ التعديل';
+      $('wfCancel').classList.remove('hide');
+      $('wfLabel').value = s.label || '';
+      $('wfPhone').value = s.displayPhone || '';
+      $('wfProvider').value = s.provider === 'wati' ? 'wati' : 'meta';
+      $('wfPhoneId').value = s.phoneId || '';
+      $('wfChannel').value = s.channel || '';
+      $('wfWatiBase').value = s.watiBase || '';
+      $('wfSecretName').value = s.tokenSecretName || '';
+      $('wfPriority').value = String(s.priority ?? 1);
+      $('wfLimit').value = String(s.dailyLimit ?? 0);
+      $('wfEnabled').checked = s.enabled !== false;
+      $('wfAlerts').checked = s.useForAlerts !== false;
+      $('wfOtp').checked = s.useForOtp !== false;
+      $('wfErr').textContent = '';
+      syncWaProviderFields();
+      $('waFormTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (act === 'wa-pick-test') {
+      $('wtSender').value = t.dataset.id;
+      $('wtTo').focus();
+    }
+  } catch (err) { $('aerr').textContent = 'فشل التنفيذ: ' + (err.code || err.message); }
+});
+
+$('wfProvider').onchange = syncWaProviderFields;
+$('wfCancel').onclick = resetWaForm;
+$('waSave').onclick = () => saveWaConfig();
+
+$('wfSubmit').onclick = async () => {
+  $('wfErr').textContent = '';
+  const label = $('wfLabel').value.trim();
+  const displayPhone = $('wfPhone').value.trim();
+  const provider = $('wfProvider').value === 'wati' ? 'wati' : 'meta';
+  const phoneId = $('wfPhoneId').value.trim();
+  const channel = $('wfChannel').value.trim();
+  const watiBase = $('wfWatiBase').value.trim();
+  const tokenSecretName = $('wfSecretName').value.trim();
+  const priority = Math.max(1, parseInt($('wfPriority').value || '1', 10));
+  const dailyLimit = Math.max(0, parseInt($('wfLimit').value || '0', 10));
+  if (!label) { $('wfErr').textContent = 'اكتب اسماً توضيحياً للرقم.'; return; }
+  if (provider === 'meta' && !phoneId) { $('wfErr').textContent = 'اكتب Phone Number ID من Meta.'; return; }
+  if (watiBase && !watiBase.startsWith('https://')) { $('wfErr').textContent = 'رابط Wati لازم يبدأ بـ https://'; return; }
+  if (tokenSecretName && !ALLOWED_TOKEN_NAME_RE.test(tokenSecretName)) {
+    $('wfErr').textContent = 'اسم المتغير السري لازم يبدأ بـ WHATSAPP_TOKEN أو WATI_TOKEN (حروف كبيرة وأرقام و _).';
+    return;
+  }
+  const obj = {
+    id: WA_EDIT_ID || ('snd_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    label, displayPhone, provider, phoneId, channel, watiBase, tokenSecretName,
+    priority, dailyLimit,
+    enabled: $('wfEnabled').checked,
+    useForAlerts: $('wfAlerts').checked,
+    useForOtp: $('wfOtp').checked,
+  };
+  if (WA_EDIT_ID) WA_CFG.senders = WA_CFG.senders.map((x) => (x.id === WA_EDIT_ID ? obj : x));
+  else WA_CFG.senders.push(obj);
+  resetWaForm();
+  await saveWaConfig('تم حفظ الرقم في السحابة ✅');
+};
+
+async function waAdminFetch(path, payload) {
+  const tok = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+  const url = $('waWorker').value.trim().replace(/\/$/, '') + path;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+    body: JSON.stringify(payload),
+  });
+  return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+}
+
+$('waStatsBtn').onclick = async () => {
+  $('waMsg').textContent = 'جاري جلب العدّاد...';
+  try {
+    const res = await waAdminFetch('/admin/whatsapp-stats', {});
+    if (!res.ok) { $('waMsg').textContent = res.data.message || `خطأ ${res.status}`; return; }
+    WA_COUNTS = res.data.counts || {};
+    $('waMsg').textContent = `تم تحديث عدّاد اليوم (${res.data.day})`;
+    renderWa();
+  } catch {
+    $('waMsg').textContent = 'تعذر الاتصال بالـ Worker.';
+  }
+};
+
+$('wtGo').onclick = async () => {
+  $('wtOut').textContent = 'جاري الإرسال...';
+  const toPhone = $('wtTo').value.trim();
+  if (!toPhone) { $('wtOut').textContent = 'اكتب الرقم المستلم بمفتاح الدولة مثل +2010...'; return; }
+  try {
+    const res = await waAdminFetch('/admin/whatsapp-test', { senderId: $('wtSender').value, toPhone, kind: $('wtKind').value });
+    $('wtOut').textContent = res.ok
+      ? `✅ تم الإرسال بنجاح من: ${res.data.senderLabel || ''} (${res.data.displayPhone || ''})`
+      : `❌ فشل: ${res.data.message || res.status}`;
+  } catch {
+    $('wtOut').textContent = '❌ تعذر الاتصال بالـ Worker.';
+  }
+};
+syncWaProviderFields();
+
+$('cgo').onclick = async () => {
+  $('cout').textContent = '';
+  try {
+    const r = await fetch($('cw').value.replace(/\/$/, '') + '/admin/issue-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret: $('cs').value, phone: $('cp').value.trim(), purpose: $('cu').value }) });
+    const d = await r.json();
+    $('cout').textContent = d.code ? 'الكود: ' + d.code + ' (صالح ' + d.validMinutes + ' دقيقة)' : (d.message || 'فشل');
+  } catch (e) { $('cout').textContent = 'تعذر الاتصال بالـ Worker'; }
+};
+$('q1').oninput = renderPatients; $('q2').oninput = renderSubs;
+$('asend').onclick = async () => {
+  const title = $('at').value.trim(), body = $('ab').value.trim();
+  if (!title || !body) { $('aerr').textContent = 'اكتب العنوان والنص.'; return; }
+  try {
+    await addDoc(collection(db, 'announcements'), { title, body, audience: $('aa').value, active: true, createdAtMs: Date.now(), createdAt: new Date().toISOString() });
+    $('at').value = ''; $('ab').value = ''; $('aerr').textContent = ''; await load();
+  } catch (err) { $('aerr').textContent = 'فشل النشر: ' + (err.code || err.message); }
+};
+</script>
+</body>
+</html>
